@@ -7,7 +7,7 @@ const authUI = {
     updateAuthUI(user) {
         const userInfo = document.getElementById('userInfo');
         if (userInfo) {
-            userInfo.innerHTML = `
+            userInfo.innerHTML = /*html*/ `
                 <i class="fas fa-user"></i>
                 <span>${user.username} (${user.role})</span>
             `;

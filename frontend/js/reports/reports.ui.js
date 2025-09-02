@@ -12,7 +12,7 @@ export const reportsUI = {
             return;
         }
 
-        reportsSection.innerHTML = `
+        reportsSection.innerHTML = /*html*/ `
             <div class="section-header">
                 <h2>Reportes y Análisis</h2>
             </div>
@@ -59,7 +59,7 @@ export const reportsUI = {
      * @param {Object} data - Inventory report data
      */
     showInventoryReportModal(data) {
-        const modalContent = `
+        const modalContent = /*html*/ `
             <div class="report-container">
                 <div class="report-header text-center mb-4">
                     <h4>REPORTE DE INVENTARIO</h4>
@@ -132,7 +132,7 @@ export const reportsUI = {
      * @param {Object} data - Low stock report data
      */
     showLowStockReportModal(data) {
-        const modalContent = `
+        const modalContent = /*html*/ `
             <div class="report-container">
                 <div class="report-header text-center mb-4">
                     <h4>REPORTE DE STOCK BAJO</h4>
@@ -178,7 +178,7 @@ export const reportsUI = {
      * @param {Object} data - Movements report data
      */
     showMovementsReportModal(data) {
-        const modalContent = `
+        const modalContent = /*html*/ `
             <div class="report-container">
                 <div class="report-header text-center mb-4">
                     <h4>REPORTE DE MOVIMIENTOS</h4>
@@ -227,7 +227,7 @@ export const reportsUI = {
      * @param {Object} data - Projects report data
      */
     showProjectsReportModal(data) {
-        const modalContent = `
+        const modalContent = /*html*/ `
             <div class="report-container">
                 <div class="report-header text-center mb-4">
                     <h4>REPORTE DE PROYECTOS</h4>

@@ -8,8 +8,8 @@ class UIManager {
     // Toast notifications
     showToast(message, type = 'info', duration = 3000) {
         const toast = document.createElement('div');
-        toast.className = `toast toast-${type}`;
-        toast.innerHTML = `
+        toast.className = /*html*/ `toast toast-${type}`;
+        toast.innerHTML = /*html*/ `
             <div class="toast-content">
                 <i class="fas fa-${this.getToastIcon(type)}"></i>
                 <span>${message}</span>
@@ -55,7 +55,7 @@ class UIManager {
         const modal = document.createElement('div');
         modal.id = id;
         modal.className = 'modal';
-        modal.innerHTML = `
+        modal.innerHTML = /*html*/ `
             <div class="modal-backdrop"></div>
             <div class="modal-dialog">
                 <div class="modal-content">
@@ -128,7 +128,7 @@ class UIManager {
     showLoading(element, text = 'Cargando...') {
         const loader = document.createElement('div');
         loader.className = 'loading-overlay';
-        loader.innerHTML = `
+        loader.innerHTML = /*html*/ `
             <div class="spinner"></div>
             <div class="loading-text">${text}</div>
         `;
@@ -243,7 +243,7 @@ class UIManager {
         let paginationHTML = '<ul class="pagination">';
         
         // Previous button
-        paginationHTML += `
+        paginationHTML += /*html*/ `
             <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
                 <a class="page-link" href="#" data-page="${currentPage - 1}">
                     <i class="fas fa-chevron-left"></i>
@@ -254,7 +254,7 @@ class UIManager {
         // Page numbers
         for (let i = 1; i <= totalPages; i++) {
             if (i === 1 || i === totalPages || (i >= currentPage - 2 && i <= currentPage + 2)) {
-                paginationHTML += `
+                paginationHTML += /*html*/ `
                     <li class="page-item ${i === currentPage ? 'active' : ''}">
                         <a class="page-link" href="#" data-page="${i}">${i}</a>
                     </li>
@@ -265,7 +265,7 @@ class UIManager {
         }
 
         // Next button
-        paginationHTML += `
+        paginationHTML += /*html*/ `
             <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
                 <a class="page-link" href="#" data-page="${currentPage + 1}">
                     <i class="fas fa-chevron-right"></i>

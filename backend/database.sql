@@ -193,7 +193,7 @@ BEGIN
     INSERT INTO `Inventario` (`id_almacen`, `id_material`, `stock`, `ultima_actualizacion`)
     VALUES (p_id_almacen_destino, p_material_id, p_cantidad, NOW())
     ON DUPLICATE KEY UPDATE
-        `stock` = `stock` + p_cantidad,
+        `stock` = /*html*/ `stock` + p_cantidad,
         `ultima_actualizacion` = NOW();
 
     -- Confirma la transacción
@@ -392,7 +392,7 @@ BEGIN
 
         -- Actualiza el inventario
         UPDATE `Inventario`
-        SET `stock` = `stock` - v_cantidad_solicitada, `ultima_actualizacion` = NOW()
+        SET `stock` = /*html*/ `stock` - v_cantidad_solicitada, `ultima_actualizacion` = NOW()
         WHERE `id_almacen` = p_id_almacen_origen AND `id_material` = v_material_id;
 
     END LOOP;

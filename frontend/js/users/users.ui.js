@@ -10,7 +10,7 @@ const usersUI = {
             return;
         }
 
-        usersSection.innerHTML = `
+        usersSection.innerHTML = /*html*/ `
             <div class="section-header">
                 <h2>Gestión de Usuarios</h2>
                 <div class="section-actions">
@@ -64,7 +64,7 @@ const usersUI = {
      * @param {Object} user - User data (optional for edit)
      */
     showCreateUserModal(user = null) {
-        const modalContent = `
+        const modalContent = /*html*/ `
             <form id="user-form" data-form="user">
                 <div class="row">
                     <div class="col-md-6">

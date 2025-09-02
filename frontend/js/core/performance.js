@@ -107,7 +107,7 @@ class PerformanceOptimizer {
         
         const pageInfo = document.createElement('span');
         pageInfo.className = 'mx-3';
-        pageInfo.textContent = `Página ${currentPage + 1} de ${totalPages}`;
+        pageInfo.textContent = /*html*/ `Página ${currentPage + 1} de ${totalPages}`;
         
         paginationDiv.appendChild(prevBtn);
         paginationDiv.appendChild(pageInfo);

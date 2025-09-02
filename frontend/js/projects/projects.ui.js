@@ -13,7 +13,7 @@ export const projectsUI = {
             return;
         }
 
-        projectsSection.innerHTML = `
+        projectsSection.innerHTML = /*html*/ `
             <div class="section-header">
                 <h2>Gestión de Proyectos</h2>
                 <div class="section-actions">

@@ -10,7 +10,7 @@ const inventoryUI = {
             return;
         }
 
-        inventorySection.innerHTML = `
+        inventorySection.innerHTML = /*html*/ `
             <div class="section-header">
                 <h2>Control de Inventario</h2>
                 <div class="section-actions">
@@ -110,7 +110,7 @@ const inventoryUI = {
             .map(m => `<option value="${m.id}">${m.code} - ${m.name}</option>`)
             .join('');
 
-        const modalContent = `
+        const modalContent = /*html*/ `
             <form id="ingress-form" data-form="ingress">
                 <div class="row">
                     <div class="col-md-6">
@@ -207,7 +207,7 @@ const inventoryUI = {
             .map(p => `<option value="${p.id}">${p.code} - ${p.name}</option>`)
             .join('');
 
-        const modalContent = `
+        const modalContent = /*html*/ `
             <form id="egress-form" data-form="egress">
                 <div class="row">
                     <div class="col-md-6">
@@ -334,7 +334,7 @@ const inventoryUI = {
             return;
         }
 
-        const modalContent = `
+        const modalContent = /*html*/ `
             <div class="alert alert-warning">
                 <strong>¡Atención!</strong> Los siguientes materiales tienen stock bajo:
             </div>

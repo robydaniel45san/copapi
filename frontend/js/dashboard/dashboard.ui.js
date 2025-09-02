@@ -11,7 +11,7 @@ export const dashboardUI = {
             return;
         }
 
-        dashboardSection.innerHTML = `
+        dashboardSection.innerHTML = /*html*/ `
             <div class="section-header">
                 <h2>Dashboard</h2>
                 <p>Resumen general del sistema</p>

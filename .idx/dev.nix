@@ -27,6 +27,8 @@
     extensions = [
       "ms-python.python"
       "bmewburn.vscode-intelephense-client"
+      "ms-python.debugpy"
+      "Tobermory.es6-string-html"
     ];
 
     previews = {

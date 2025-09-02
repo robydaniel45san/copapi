@@ -10,7 +10,7 @@ const materialsUI = {
             return;
         }
 
-        materialsSection.innerHTML = `
+        materialsSection.innerHTML = /*html*/ `
             <div class="section-header">
                 <h2>Gestión de Materiales</h2>
                 <div class="section-actions">
@@ -91,7 +91,7 @@ const materialsUI = {
      * @param {Object} material - Material data (optional for edit)
      */
     showCreateMaterialModal(material = null) {
-        const modalContent = `
+        const modalContent = /*html*/ `
             <form id="material-form" data-form="material">
                 <div class="row">
                     <div class="col-md-6">
