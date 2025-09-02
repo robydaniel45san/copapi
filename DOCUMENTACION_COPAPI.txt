@@ -1,0 +1,725 @@
+================================================================================
+                    SISTEMA DE CONTROL DE INVENTARIOS Y LOGÍSTICA
+                                    COPAPI
+                              DOCUMENTACIÓN TÉCNICA
+================================================================================
+
+ÍNDICE
+======
+1. INFORMACIÓN GENERAL DEL PROYECTO
+2. ARQUITECTURA DEL SISTEMA
+3. TECNOLOGÍAS UTILIZADAS
+4. ESTRUCTURA DEL PROYECTO
+5. FUNCIONALIDADES IMPLEMENTADAS
+6. MÓDULOS DEL BACKEND
+7. MÓDULOS DEL FRONTEND
+8. BASE DE DATOS
+9. APIS Y ENDPOINTS
+10. GUÍA DE INSTALACIÓN
+11. GUÍA DE USO
+12. ROLES Y PERMISOS
+13. REPORTES DISPONIBLES
+14. CONSIDERACIONES DE SEGURIDAD
+15. MANTENIMIENTO Y SOPORTE
+
+================================================================================
+1. INFORMACIÓN GENERAL DEL PROYECTO
+================================================================================
+
+NOMBRE: Sistema de Control de Inventarios y Logística COPAPI
+VERSIÓN: 1.0.0
+FECHA: Agosto 2025
+DESARROLLADO PARA: Cooperativa COPAPI
+
+OBJETIVO GENERAL:
+Desarrollar un sistema de información web para automatizar el control de 
+inventarios y la logística de materiales de la cooperativa COPAPI, 
+garantizando la trazabilidad completa de los recursos y mejorando la 
+eficiencia operacional de los proyectos de infraestructura.
+
+OBJETIVOS ESPECÍFICOS:
+- Control automatizado de inventarios con trazabilidad en tiempo real
+- Gestión de distribución vinculada a proyectos específicos
+- Trazabilidad logística completa desde depósito hasta obra
+- Generación de información gerencial y reportes analíticos
+
+================================================================================
+2. ARQUITECTURA DEL SISTEMA
+================================================================================
+
+ARQUITECTURA: 3 Capas con Screaming Architecture por Dominio
+
+CAPAS:
+┌─────────────────────────────────────────────────────────────────┐
+│                        CAPA PRESENTACIÓN                        │
+│                     (HTML, CSS, JavaScript)                     │
+├─────────────────────────────────────────────────────────────────┤
+│                        CAPA LÓGICA                              │
+│                    (Python Flask - Services)                    │
+├─────────────────────────────────────────────────────────────────┤
+│                        CAPA DATOS                               │
+│                    (MySQL - Repositories)                       │
+└─────────────────────────────────────────────────────────────────┘
+
+DOMINIOS IMPLEMENTADOS:
+- auth/          : Autenticación y autorización
+- materials/     : Gestión de materiales
+- projects/      : Gestión de proyectos
+- inventory/     : Control de inventario (ingresos/salidas)
+- reports/       : Generación de reportes
+
+================================================================================
+3. TECNOLOGÍAS UTILIZADAS
+================================================================================
+
+BACKEND:
+- Lenguaje: Python 3.9+
+- Framework: Flask 2.3+
+- Base de Datos: MySQL 8.0+
+- Conector: mysql-connector-python
+- Autenticación: JWT (JSON Web Tokens)
+- Validación: Custom validators
+
+FRONTEND:
+- HTML5 semántico
+- CSS3 con variables CSS y Flexbox/Grid
+- JavaScript ES6+ (Vanilla)
+- Iconos: Font Awesome 6.0
+- Fuentes: Google Fonts (Inter)
+
+HERRAMIENTAS DE DESARROLLO:
+- Control de versiones: Git
+- Editor: Visual Studio Code
+- Gestión de dependencias: pip (requirements.txt)
+
+================================================================================
+4. ESTRUCTURA DEL PROYECTO
+================================================================================
+
+COPAPI/
+├── backend/
+│   ├── __pycache__/
+│   ├── config/
+│   │   └── database.py              # Configuración de base de datos
+│   ├── domains/
+│   │   ├── auth/
+│   │   │   ├── __init__.py
+│   │   │   ├── repository.py        # Repositorio de autenticación
+│   │   │   ├── routes.py           # Rutas de autenticación
+│   │   │   └── service.py          # Servicios de autenticación
+│   │   ├── inventory/
+│   │   │   ├── __init__.py
+│   │   │   ├── repository.py        # Repositorio de inventario
+│   │   │   ├── routes.py           # Rutas de inventario
+│   │   │   └── service.py          # Servicios de inventario
+│   │   ├── materials/
+│   │   │   ├── __init__.py
+│   │   │   ├── repository.py        # Repositorio de materiales
+│   │   │   ├── routes.py           # Rutas de materiales
+│   │   │   └── service.py          # Servicios de materiales
+│   │   ├── projects/
+│   │   │   ├── __init__.py
+│   │   │   ├── repository.py        # Repositorio de proyectos
+│   │   │   ├── routes.py           # Rutas de proyectos
+│   │   │   └── service.py          # Servicios de proyectos
+│   │   └── reports/
+│   │       ├── __init__.py
+│   │       ├── repository.py        # Repositorio de reportes
+│   │       ├── routes.py           # Rutas de reportes
+│   │       └── service.py          # Servicios de reportes
+│   ├── shared/
+│   │   ├── auth.py                 # Decoradores de autenticación
+│   │   └── validators.py           # Validadores compartidos
+│   └── app.py                      # Aplicación principal Flask
+├── database/
+│   ├── init_db.py                  # Script de inicialización
+│   └── schema.sql                  # Esquema de base de datos
+├── frontend/
+│   ├── css/
+│   │   ├── styles.css              # Estilos principales
+│   │   └── styles-complete.css     # Estilos adicionales
+│   ├── js/
+│   │   ├── api.js                  # Cliente API
+│   │   ├── app.js                  # Aplicación principal
+│   │   ├── auth.js                 # Gestión de autenticación
+│   │   ├── config.js               # Configuración del frontend
+│   │   ├── inventory.js            # Gestión de inventario
+│   │   ├── materials.js            # Gestión de materiales
+│   │   ├── projects.js             # Gestión de proyectos
+│   │   ├── reports.js              # Gestión de reportes
+│   │   ├── ui.js                   # Utilidades de interfaz
+│   │   └── users.js                # Gestión de usuarios
+│   ├── favicon.ico
+│   └── index.html                  # Página principal
+├── .env                            # Variables de entorno
+├── README.md                       # Documentación del proyecto
+├── requirements.txt                # Dependencias Python
+├── run_server.py                   # Script de ejecución
+└── test_db.py                      # Script de pruebas de BD
+
+================================================================================
+5. FUNCIONALIDADES IMPLEMENTADAS
+================================================================================
+
+GESTIÓN DE USUARIOS:
+✓ Registro y autenticación de usuarios
+✓ Roles: ADMIN, WAREHOUSE_MANAGER, PROJECT_SUPERVISOR, AUDITOR
+✓ Control de acceso basado en roles
+✓ Gestión de sesiones con JWT
+✓ Restablecimiento de contraseñas
+
+GESTIÓN DE MATERIALES:
+✓ CRUD completo de materiales
+✓ Categorización por tipos (CEMENTO, ACERO, AGREGADOS, etc.)
+✓ Control de unidades de medida
+✓ Definición de stock mínimo
+✓ Estados activo/inactivo
+
+GESTIÓN DE PROYECTOS:
+✓ CRUD completo de proyectos
+✓ Estados: PLANNING, ACTIVE, PAUSED, COMPLETED, CANCELLED
+✓ Asignación de supervisores
+✓ Control de presupuestos
+✓ Fechas de inicio y fin
+
+CONTROL DE INVENTARIO:
+✓ Registro de ingresos de materiales
+✓ Registro de salidas vinculadas a proyectos
+✓ Validación de stock disponible
+✓ Trazabilidad completa de movimientos
+✓ Alertas de stock bajo
+✓ Cálculo automático de costos promedio
+
+SISTEMA DE REPORTES:
+✓ Reporte de inventario con valorización
+✓ Kardex de materiales por fechas
+✓ Consumo por proyecto
+✓ Resumen mensual de movimientos
+✓ Exportación e impresión de reportes
+
+INTERFAZ DE USUARIO:
+✓ Dashboard con indicadores clave
+✓ Navegación intuitiva por módulos
+✓ Formularios modales para CRUD
+✓ Notificaciones toast
+✓ Tablas dinámicas con paginación
+✓ Filtros y búsquedas
+✓ Diseño responsivo
+
+================================================================================
+6. MÓDULOS DEL BACKEND
+================================================================================
+
+AUTH MODULE (Autenticación):
+- Endpoints: /api/auth/login, /api/auth/logout, /api/auth/me
+- Funciones: Login, logout, validación de tokens, gestión de sesiones
+- Seguridad: JWT tokens, hash de contraseñas, validación de roles
+
+MATERIALS MODULE (Materiales):
+- Endpoints: /api/materials (GET, POST, PUT, DELETE)
+- Funciones: CRUD de materiales, validación de datos, control de estados
+- Validaciones: Códigos únicos, categorías válidas, stock mínimo
+
+PROJECTS MODULE (Proyectos):
+- Endpoints: /api/projects (GET, POST, PUT, DELETE)
+- Funciones: CRUD de proyectos, gestión de estados, asignaciones
+- Validaciones: Códigos únicos, fechas válidas, presupuestos
+
+INVENTORY MODULE (Inventario):
+- Endpoints: /api/inventory/ingress, /api/inventory/egress, /api/inventory/stock
+- Funciones: Registro de movimientos, cálculo de stock, validaciones
+- Validaciones: Stock disponible, materiales activos, proyectos válidos
+
+REPORTS MODULE (Reportes):
+- Endpoints: /api/reports/* (múltiples endpoints)
+- Funciones: Generación de reportes, cálculos estadísticos, exportación
+- Tipos: Inventario, kardex, consumo, resúmenes mensuales
+
+================================================================================
+7. MÓDULOS DEL FRONTEND
+================================================================================
+
+CONFIG.JS:
+- Configuración de URLs de API
+- Constantes del sistema
+- Categorías y estados predefinidos
+
+AUTH.JS:
+- Gestión de autenticación
+- Validación de tokens
+- Control de sesiones
+
+API.JS:
+- Cliente HTTP para comunicación con backend
+- Manejo de errores y respuestas
+- Interceptores de autenticación
+
+UI.JS:
+- Utilidades de interfaz de usuario
+- Gestión de modales y notificaciones
+- Componentes reutilizables (tablas, paginación)
+- Validación de formularios
+
+MATERIALS.JS:
+- Gestión completa de materiales
+- CRUD con validaciones
+- Filtros y búsquedas
+- Formularios modales
+
+PROJECTS.JS:
+- Gestión completa de proyectos
+- CRUD con validaciones
+- Visualización de detalles
+- Estados y supervisores
+
+INVENTORY.JS:
+- Control de ingresos y salidas
+- Validación de stock
+- Historial de movimientos
+- Alertas de stock bajo
+
+REPORTS.JS:
+- Generación de reportes
+- Parámetros dinámicos
+- Visualización de datos
+- Exportación e impresión
+
+USERS.JS:
+- Gestión de usuarios (solo admin)
+- CRUD con roles
+- Restablecimiento de contraseñas
+- Control de acceso
+
+APP.JS:
+- Aplicación principal
+- Enrutamiento de páginas
+- Inicialización de módulos
+- Gestión de estado global
+
+================================================================================
+8. BASE DE DATOS
+================================================================================
+
+ESQUEMA DE TABLAS:
+
+users
+├── id (INT, PK, AUTO_INCREMENT)
+├── username (VARCHAR(50), UNIQUE)
+├── password_hash (VARCHAR(255))
+├── email (VARCHAR(100), UNIQUE)
+├── full_name (VARCHAR(100))
+├── role (ENUM: ADMIN, WAREHOUSE_MANAGER, PROJECT_SUPERVISOR, AUDITOR)
+├── status (ENUM: ACTIVE, INACTIVE)
+├── phone (VARCHAR(20))
+├── last_login (DATETIME)
+├── created_at (DATETIME)
+└── updated_at (DATETIME)
+
+materials
+├── id (INT, PK, AUTO_INCREMENT)
+├── code (VARCHAR(20), UNIQUE)
+├── name (VARCHAR(100))
+├── description (TEXT)
+├── category (ENUM: CEMENTO, ACERO, AGREGADOS, HERRAMIENTAS, EQUIPOS, OTROS)
+├── unit (ENUM: KG, TON, M3, M2, M, UND, GAL, LT)
+├── minimum_stock (DECIMAL(10,2))
+├── status (ENUM: ACTIVE, INACTIVE)
+├── created_at (DATETIME)
+└── updated_at (DATETIME)
+
+projects
+├── id (INT, PK, AUTO_INCREMENT)
+├── code (VARCHAR(20), UNIQUE)
+├── name (VARCHAR(100))
+├── description (TEXT)
+├── location (VARCHAR(200))
+├── start_date (DATE)
+├── end_date (DATE)
+├── budget (DECIMAL(15,2))
+├── supervisor (VARCHAR(100))
+├── status (ENUM: PLANNING, ACTIVE, PAUSED, COMPLETED, CANCELLED)
+├── created_at (DATETIME)
+└── updated_at (DATETIME)
+
+inventory_ingress
+├── id (INT, PK, AUTO_INCREMENT)
+├── ingress_number (VARCHAR(20), UNIQUE)
+├── material_id (INT, FK -> materials.id)
+├── quantity (DECIMAL(10,2))
+├── unit_cost (DECIMAL(10,2))
+├── total_cost (DECIMAL(12,2))
+├── supplier (VARCHAR(100))
+├── invoice_number (VARCHAR(50))
+├── ingress_date (DATE)
+├── observations (TEXT)
+├── user_id (INT, FK -> users.id)
+├── created_at (DATETIME)
+└── updated_at (DATETIME)
+
+inventory_egress
+├── id (INT, PK, AUTO_INCREMENT)
+├── egress_number (VARCHAR(20), UNIQUE)
+├── material_id (INT, FK -> materials.id)
+├── project_id (INT, FK -> projects.id)
+├── quantity (DECIMAL(10,2))
+├── unit_cost (DECIMAL(10,2))
+├── total_cost (DECIMAL(12,2))
+├── delivery_person (VARCHAR(100))
+├── receiver_person (VARCHAR(100))
+├── vehicle (VARCHAR(50))
+├── driver (VARCHAR(100))
+├── egress_date (DATE)
+├── observations (TEXT)
+├── user_id (INT, FK -> users.id)
+├── created_at (DATETIME)
+└── updated_at (DATETIME)
+
+material_stock
+├── id (INT, PK, AUTO_INCREMENT)
+├── material_id (INT, FK -> materials.id, UNIQUE)
+├── current_stock (DECIMAL(10,2))
+├── average_cost (DECIMAL(10,2))
+├── total_value (DECIMAL(12,2))
+├── last_movement_date (DATETIME)
+└── updated_at (DATETIME)
+
+================================================================================
+9. APIS Y ENDPOINTS
+================================================================================
+
+AUTENTICACIÓN:
+POST   /api/auth/login          - Iniciar sesión
+POST   /api/auth/logout         - Cerrar sesión
+GET    /api/auth/me             - Obtener usuario actual
+
+MATERIALES:
+GET    /api/materials           - Listar materiales
+POST   /api/materials           - Crear material
+PUT    /api/materials/{id}      - Actualizar material
+DELETE /api/materials/{id}      - Eliminar material
+
+PROYECTOS:
+GET    /api/projects            - Listar proyectos
+POST   /api/projects            - Crear proyecto
+PUT    /api/projects/{id}       - Actualizar proyecto
+DELETE /api/projects/{id}       - Eliminar proyecto
+
+INVENTARIO:
+POST   /api/inventory/ingress   - Registrar ingreso
+POST   /api/inventory/egress    - Registrar salida
+GET    /api/inventory/stock     - Obtener stock actual
+GET    /api/inventory/ingress/history - Historial ingresos
+GET    /api/inventory/egress/history  - Historial salidas
+
+REPORTES:
+GET    /api/reports/inventory-summary    - Resumen de inventario
+GET    /api/reports/low-stock           - Materiales con stock bajo
+GET    /api/reports/monthly-summary     - Resumen mensual
+GET    /api/reports/kardex              - Kardex de materiales
+GET    /api/reports/project-consumption/{id} - Consumo por proyecto
+
+USUARIOS (Solo Admin):
+GET    /api/users               - Listar usuarios
+POST   /api/users               - Crear usuario
+PUT    /api/users/{id}          - Actualizar usuario
+DELETE /api/users/{id}          - Eliminar usuario
+POST   /api/users/{id}/reset-password - Restablecer contraseña
+
+================================================================================
+10. GUÍA DE INSTALACIÓN
+================================================================================
+
+REQUISITOS DEL SISTEMA:
+- Python 3.9 o superior
+- MySQL 8.0 o superior
+- Navegador web moderno (Chrome 90+, Firefox 88+, Safari 14+)
+- 4GB RAM mínimo
+- 10GB espacio en disco
+
+PASOS DE INSTALACIÓN:
+
+1. CLONAR EL REPOSITORIO:
+   git clone [URL_REPOSITORIO]
+   cd COPAPI
+
+2. CREAR ENTORNO VIRTUAL:
+   python -m venv .venv
+   .venv\Scripts\activate  # Windows
+   source .venv/bin/activate  # Linux/Mac
+
+3. INSTALAR DEPENDENCIAS:
+   pip install -r requirements.txt
+
+4. CONFIGURAR BASE DE DATOS:
+   - Crear base de datos MySQL: CREATE DATABASE copapi_db;
+   - Configurar credenciales en .env
+   - Ejecutar: python database/init_db.py
+
+5. CONFIGURAR VARIABLES DE ENTORNO (.env):
+   DB_HOST=localhost
+   DB_PORT=3306
+   DB_USER=tu_usuario
+   DB_PASSWORD=tu_password
+   DB_NAME=copapi_db
+   JWT_SECRET_KEY=tu_clave_secreta_jwt
+   FLASK_ENV=development
+
+6. INICIALIZAR BASE DE DATOS:
+   python database/init_db.py
+
+7. EJECUTAR APLICACIÓN:
+   python run_server.py
+
+8. ACCEDER AL SISTEMA:
+   http://localhost:5000
+
+USUARIO ADMINISTRADOR INICIAL:
+- Usuario: admin
+- Contraseña: admin123
+- (Cambiar en primer acceso)
+
+================================================================================
+11. GUÍA DE USO
+================================================================================
+
+INICIO DE SESIÓN:
+1. Acceder a http://localhost:5000
+2. Ingresar credenciales de usuario
+3. El sistema redirige al dashboard principal
+
+DASHBOARD:
+- Visualización de indicadores clave
+- Acceso rápido a funciones principales
+- Alertas de stock bajo
+- Resumen de actividad
+
+GESTIÓN DE MATERIALES:
+1. Navegar a "Materiales"
+2. Crear nuevo: Botón "Nuevo Material"
+3. Completar formulario con código, nombre, categoría, unidad, stock mínimo
+4. Editar: Click en icono de edición
+5. Filtrar: Usar barra de búsqueda y filtro de categoría
+
+GESTIÓN DE PROYECTOS:
+1. Navegar a "Proyectos"
+2. Crear nuevo: Botón "Nuevo Proyecto"
+3. Completar formulario con información del proyecto
+4. Gestionar estados según avance del proyecto
+5. Ver detalles: Click en icono de visualización
+
+CONTROL DE INVENTARIO:
+1. Navegar a "Inventario"
+2. Registrar Ingreso:
+   - Click "Registrar Ingreso"
+   - Seleccionar material, cantidad, costo, proveedor
+   - El sistema actualiza stock automáticamente
+3. Registrar Salida:
+   - Click "Registrar Salida"
+   - Seleccionar material, proyecto, cantidad, responsables
+   - El sistema valida stock disponible
+4. Consultar Stock: Ver en pestaña "Stock Actual"
+
+GENERACIÓN DE REPORTES:
+1. Navegar a "Reportes"
+2. Seleccionar tipo de reporte deseado
+3. Configurar parámetros (fechas, materiales, proyectos)
+4. Generar reporte
+5. Imprimir o exportar según necesidad
+
+GESTIÓN DE USUARIOS (Solo Admin):
+1. Navegar a "Usuarios"
+2. Crear usuario: Asignar rol apropiado
+3. Gestionar permisos según rol
+4. Restablecer contraseñas cuando sea necesario
+
+================================================================================
+12. ROLES Y PERMISOS
+================================================================================
+
+ADMINISTRADOR (ADMIN):
+✓ Control total del sistema
+✓ Gestión de usuarios y roles
+✓ Configuración de catálogos maestros
+✓ Acceso a todos los módulos y reportes
+✓ Configuración del sistema
+
+JEFE DE ALMACÉN (WAREHOUSE_MANAGER):
+✓ Registro de ingresos y salidas
+✓ Consulta de inventarios
+✓ Generación de reportes operativos
+✓ Gestión de materiales
+✓ Control de stock
+
+SUPERVISOR DE PROYECTO (PROJECT_SUPERVISOR):
+✓ Consulta de materiales asignados a sus proyectos
+✓ Reportes de consumo de sus proyectos
+✓ Visualización de movimientos relacionados
+✓ Gestión de proyectos asignados
+
+AUDITOR (AUDITOR):
+✓ Acceso de solo lectura a reportes
+✓ Consulta de registros de auditoría
+✓ Visualización de todos los movimientos
+✓ Generación de reportes de control
+
+MATRIZ DE PERMISOS:
+                    | ADMIN | WAREHOUSE | SUPERVISOR | AUDITOR |
+--------------------|-------|-----------|------------|---------|
+Gestión Usuarios    |   ✓   |     ✗     |     ✗      |    ✗    |
+Gestión Materiales  |   ✓   |     ✓     |     ✗      |    ✗    |
+Gestión Proyectos   |   ✓   |     ✓     |     ✓      |    ✗    |
+Ingresos Inventario |   ✓   |     ✓     |     ✗      |    ✗    |
+Salidas Inventario  |   ✓   |     ✓     |     ✗      |    ✗    |
+Consulta Stock      |   ✓   |     ✓     |     ✓      |    ✓    |
+Reportes Completos  |   ✓   |     ✓     |     ✗      |    ✓    |
+Reportes Proyecto   |   ✓   |     ✓     |     ✓      |    ✓    |
+
+================================================================================
+13. REPORTES DISPONIBLES
+================================================================================
+
+REPORTE DE INVENTARIO:
+- Descripción: Estado actual del stock por material con valorización
+- Información: Material, stock actual, stock mínimo, costo promedio, valor total
+- Filtros: Por categoría, estado
+- Formatos: Pantalla, impresión, Excel
+
+KARDEX DE MATERIALES:
+- Descripción: Movimientos detallados por material en rangos de fechas
+- Información: Fecha, tipo movimiento, entradas, salidas, saldo, costos
+- Filtros: Por material, rango de fechas
+- Formatos: Pantalla, impresión, Excel
+
+CONSUMO POR PROYECTO:
+- Descripción: Materiales utilizados por proyecto con costos asociados
+- Información: Material, cantidad consumida, costo total, fechas
+- Filtros: Por proyecto, rango de fechas
+- Formatos: Pantalla, impresión, Excel
+
+RESUMEN MENSUAL:
+- Descripción: Resumen de movimientos e indicadores del mes
+- Información: Total ingresos, salidas, valores, top materiales
+- Filtros: Por mes/año
+- Formatos: Pantalla, impresión, Excel
+
+REPORTE DE STOCK BAJO:
+- Descripción: Materiales que han alcanzado el stock mínimo
+- Información: Material, stock actual, stock mínimo, diferencia
+- Alertas: Automáticas en dashboard
+- Formatos: Pantalla, notificación
+
+INDICADORES DEL DASHBOARD:
+- Total materiales registrados
+- Valor total del inventario
+- Materiales con stock bajo
+- Movimientos del día/mes
+- Proyectos activos
+
+================================================================================
+14. CONSIDERACIONES DE SEGURIDAD
+================================================================================
+
+AUTENTICACIÓN Y AUTORIZACIÓN:
+- Autenticación mediante credenciales únicas (usuario/contraseña)
+- Tokens JWT para sesiones seguras
+- Control granular de permisos por rol
+- Expiración automática de sesiones
+- Validación de tokens en cada request
+
+POLÍTICA DE CONTRASEÑAS:
+- Mínimo 8 caracteres
+- Combinación alfanumérica recomendada
+- Hash seguro con algoritmos estándar
+- Renovación recomendada cada 90 días
+- Restablecimiento seguro por administrador
+
+PROTECCIÓN DE DATOS:
+- Validación de entrada en frontend y backend
+- Sanitización de datos para prevenir inyección SQL
+- Cifrado de datos sensibles
+- Logs de auditoría para transacciones críticas
+- Backup automático de base de datos
+
+CONTROL DE ACCESO:
+- Validación de permisos en cada endpoint
+- Segregación de funciones por rol
+- Registro de actividades de usuario
+- Timeout de sesión por inactividad
+- Bloqueo de cuentas tras intentos fallidos
+
+AUDITORÍA:
+- Registro de todas las transacciones críticas
+- Información de usuario, fecha, hora y tipo de operación
+- Trazabilidad completa de movimientos de inventario
+- Logs de acceso y errores del sistema
+- Reportes de auditoría para control interno
+
+================================================================================
+15. MANTENIMIENTO Y SOPORTE
+================================================================================
+
+MANTENIMIENTO PREVENTIVO:
+- Backup diario de base de datos
+- Monitoreo de espacio en disco
+- Revisión de logs de error
+- Actualización de dependencias de seguridad
+- Optimización de consultas de base de datos
+
+MANTENIMIENTO CORRECTIVO:
+- Resolución de errores reportados
+- Corrección de bugs identificados
+- Ajustes de rendimiento
+- Actualizaciones de seguridad
+- Restauración de backups cuando sea necesario
+
+MONITOREO DEL SISTEMA:
+- Disponibilidad del servicio (99% objetivo)
+- Tiempo de respuesta de consultas
+- Uso de recursos del servidor
+- Número de usuarios concurrentes
+- Errores y excepciones
+
+SOPORTE TÉCNICO:
+- Documentación de usuario disponible
+- Manual técnico para administradores
+- Capacitación inicial para usuarios
+- Soporte remoto para resolución de incidencias
+- Actualizaciones y mejoras continuas
+
+ESCALABILIDAD:
+- Diseño modular para futuras expansiones
+- Separación clara de responsabilidades
+- APIs preparadas para integración
+- Base de datos optimizada para crecimiento
+- Arquitectura preparada para cloud
+
+CONTACTO DE SOPORTE:
+- Email: soporte@copapi.com
+- Teléfono: +57 XXX XXX XXXX
+- Horario: Lunes a Viernes 8:00 AM - 6:00 PM
+- Emergencias: 24/7 para incidencias críticas
+
+================================================================================
+INFORMACIÓN ADICIONAL
+================================================================================
+
+VERSIÓN DEL DOCUMENTO: 1.0
+FECHA DE CREACIÓN: Agosto 2025
+ÚLTIMA ACTUALIZACIÓN: Agosto 2025
+RESPONSABLE: Equipo de Desarrollo COPAPI
+
+HISTORIAL DE VERSIONES:
+v1.0 - Agosto 2025 - Versión inicial completa del sistema
+
+LICENCIA:
+Propietario - Cooperativa COPAPI
+Todos los derechos reservados
+
+AGRADECIMIENTOS:
+- Equipo de desarrollo
+- Personal de COPAPI por los requerimientos
+- Usuarios beta por las pruebas iniciales
+
+================================================================================
+FIN DEL DOCUMENTO
+================================================================================

@@ -1,0 +1,144 @@
+from flask import Flask, jsonify, send_from_directory, request
+from flask_cors import CORS
+import os
+import logging
+from dotenv import load_dotenv
+import sys, os
+sys.path.append(os.path.dirname(__file__))
+
+# Load environment variables
+load_dotenv()
+
+# Import blueprints
+from domains.auth.routes import auth_bp
+from domains.materials.routes import materials_bp
+from domains.projects.routes import projects_bp
+from domains.inventory.routes import inventory_bp
+from domains.reports.routes import reports_bp
+
+def create_app():
+    """Create Flask application"""
+    app = Flask(__name__)
+    
+    # Configuración CORS para desarrollo
+    if os.getenv('FLASK_ENV') == 'development':
+        frontend_origins = ['*'] # Allow all origins in development
+    else:
+        frontend_origins = [
+            'http://localhost:3000',
+            'http://127.0.0.1:3000',
+            'http://localhost:5000',
+            'http://127.0.0.1:5000',
+            'http://localhost:5500',
+            'http://127.0.0.1:5500'
+        ]
+    
+    CORS(app,
+         resources={
+             r"/api/*": {
+                 "origins": frontend_origins,
+                 "allow_headers": ["Content-Type"],
+                 "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"]
+             }
+         })
+    
+    # Configure logging
+    logging.basicConfig(
+        level=logging.INFO,
+        format='%(asctime)s - %(levelname)s - %(message)s',
+        datefmt='%Y-%m-%d %H:%M:%S'
+    )
+    logger = logging.getLogger(__name__)
+    
+    # Log all requests
+    @app.before_request
+    def log_request():
+        if request.path != '/favicon.ico':  # Ignore favicon requests
+            logger.info(f"[REQUEST] {request.method} {request.path} - Params: {request.args} - JSON: {request.get_json(silent=True)}")
+    
+    # Log all responses
+    @app.after_request
+    def after_request(response):
+        """Add security headers and CORS support"""
+        # CORS headers
+        if os.getenv('FLASK_ENV') == 'development':
+            response.headers['Access-Control-Allow-Origin'] = '*'
+        else:
+            response.headers['Access-Control-Allow-Origin'] = 'http://localhost:5000' # Or specific production origin
+            response.headers['Access-Control-Allow-Methods'] = 'GET, POST, PUT, DELETE, OPTIONS'
+            response.headers['Access-Control-Allow-Headers'] = 'Content-Type'
+            
+        if request.path != '/favicon.ico':  # Ignore favicon requests
+            logger.info(f"[RESPONSE] {request.method} {request.path} - Status: {response.status_code}")
+        return response
+    
+    # Register blueprints
+    app.register_blueprint(auth_bp)
+    app.register_blueprint(materials_bp)
+    app.register_blueprint(projects_bp)
+    app.register_blueprint(inventory_bp)
+    app.register_blueprint(reports_bp)
+    
+    # Health check endpoint
+    @app.route('/api/health')
+    def health_check():
+        return jsonify({'status': 'healthy', 'message': 'COPAPI Inventory System is running'})
+    
+    # Static files
+    @app.route('/favicon.ico')
+    def favicon():
+        return send_from_directory(os.path.join(app.root_path, '..', 'frontend'), 'favicon.ico')
+    
+    @app.route('/css/<path:filename>')
+    def css_files(filename):
+        return send_from_directory(os.path.join(app.root_path, '..', 'frontend', 'css'), filename)
+    
+    @app.route('/js/<path:filename>')
+    def js_files(filename):
+        return send_from_directory(os.path.join(app.root_path, '..', 'frontend', 'js'), filename)
+    
+    @app.route('/')
+    def index():
+        return send_from_directory(os.path.join(app.root_path, '..', 'frontend'), 'index.html')
+    
+    # API info endpoint
+    @app.route('/api')
+    def api_info():
+        return jsonify({
+            'message': 'COPAPI Inventory and Logistics Control System API',
+            'version': '1.0.0',
+            'endpoints': [
+                '/api/auth/login',
+                '/api/auth/register',
+                '/api/materials',
+                '/api/projects',
+                '/api/inventory',
+                '/api/reports'
+            ]
+        })
+    
+    # Error handlers
+    @app.errorhandler(404)
+    def not_found(error):
+        return jsonify({'error': 'Endpoint not found'}), 404
+    
+    @app.errorhandler(500)
+    def internal_error(error):
+        return jsonify({'error': 'Internal server error'}), 500
+    
+    return app
+
+if __name__ == '__main__':
+    print("=== COPAPI Inventory System ===")
+    print("Starting Flask development server...")
+    print("Access the application at: http://localhost:5000")
+    print("API documentation available at: http://localhost:5000/api")
+    print("Press Ctrl+C to stop the server")
+    print("=" * 40)
+    
+    app = create_app()
+    app.run(
+        host='0.0.0.0',
+        port=5000,
+        debug=os.getenv('FLASK_DEBUG', 'False').lower() == 'true'
+    )
