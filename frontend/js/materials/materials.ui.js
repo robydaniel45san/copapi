@@ -68,7 +68,7 @@ const materialsUI = {
             {
                 key: 'actions',
                 title: 'Acciones',
-                render: (value, row) => `
+                render: (value, row) => /*html*/ `
                     <div class="action-buttons">
                         <button class="btn btn-sm btn-primary" onclick="materialsManager.editMaterial(${row.id_material})" title="Editar">
                             <i class="fas fa-edit"></i>

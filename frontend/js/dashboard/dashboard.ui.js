@@ -74,10 +74,10 @@ export const dashboardUI = {
      */
     renderLowStockList(materials) {
         if (!materials || materials.length === 0) {
-            return '<div class="alert alert-info">No hay materiales con stock bajo.</div>';
+            return /*html*/ '<div class="alert alert-info">No hay materiales con stock bajo.</div>';
         }
 
-        return `
+        return /*html*/ `
             <div class="table-responsive">
                 <table class="table table-striped table-hover">
                     <thead>

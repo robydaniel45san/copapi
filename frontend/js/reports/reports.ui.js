@@ -279,7 +279,7 @@ export const reportsUI = {
         if (!modal) return;
 
         const printWindow = window.open('', '_blank');
-        printWindow.document.write(`
+        printWindow.document.write(/*html*/ `
             <html>
                 <head>
                     <title>Reporte COPAPI</title>

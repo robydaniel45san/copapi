@@ -70,7 +70,7 @@ export const projectsUI = {
             {
                 key: 'actions',
                 title: 'Acciones',
-                render: (value, row) => `
+                render: (value, row) => /*html*/ `
                     <button class="btn btn-sm btn-primary" onclick="projectsManager.editProject(${row.id})">
                         <i class="fas fa-edit"></i>
                     </button>
@@ -232,7 +232,7 @@ export const projectsUI = {
                         <strong>Supervisor:</strong> ${project.supervisor || 'No asignado'}
                     </div>
                 </div>
-                ${project.description ? `
+                ${project.description ? /*html*/ `
                     <div class="row mt-2">
                         <div class="col-md-12">
                             <strong>Descripción:</strong><br>
