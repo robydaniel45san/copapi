@@ -2,3 +2,7 @@
 __pycache__/
 
 /backend/venv
+
+/frontend/android/app/build
+
+/frontend/node_modules

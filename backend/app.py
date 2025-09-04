@@ -87,19 +87,19 @@ def create_app():
     # Static files
     @app.route('/favicon.ico')
     def favicon():
-        return send_from_directory(os.path.join(app.root_path, '..', 'frontend'), 'favicon.ico')
+        return send_from_directory(os.path.join(app.root_path, '..', 'frontend', 'web-pwd'), 'favicon.ico')
     
     @app.route('/css/<path:filename>')
     def css_files(filename):
-        return send_from_directory(os.path.join(app.root_path, '..', 'frontend', 'css'), filename)
+        return send_from_directory(os.path.join(app.root_path, '..', 'frontend', 'web-pwd', 'css'), filename)
     
     @app.route('/js/<path:filename>')
     def js_files(filename):
-        return send_from_directory(os.path.join(app.root_path, '..', 'frontend', 'js'), filename)
+        return send_from_directory(os.path.join(app.root_path, '..', 'frontend', 'web-pwd', 'js'), filename)
     
     @app.route('/')
     def index():
-        return send_from_directory(os.path.join(app.root_path, '..', 'frontend'), 'index.html')
+        return send_from_directory(os.path.join(app.root_path, '..', 'frontend', 'web-pwd'), 'index.html')
     
     # API info endpoint
     @app.route('/api')

@@ -1,7 +1,7 @@
 // Configuración global de la aplicación (Screaming Architecture)
 const CONFIG = {
-    // Base URL relativa para APIs (mismo dominio que el frontend)
-    API_BASE_URL: '/api',
+    // Base URL para APIs - Cloud Workstations backend
+    API_BASE_URL: 'https://5050-firebase-copapiv1-estable-1756860402898.cluster-r7kbxfo3fnev2vskbkhhphetq6.cloudworkstations.dev/api',
     
     // Estructura de endpoints alineada con el backend
     ENDPOINTS: {

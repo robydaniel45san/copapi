@@ -1,0 +1,8 @@
+{
+  "appId": "com.copapi.app",
+  "appName": "COPAPI",
+  "webDir": "web-pwd",
+  "server": {
+    "androidScheme": "https"
+  }
+}
