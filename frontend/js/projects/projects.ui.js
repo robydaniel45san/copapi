@@ -40,44 +40,36 @@ export const projectsUI = {
         if (!container) return;
 
         const columns = [
-            { key: 'code', title: 'Código', sortable: true },
-            { key: 'name', title: 'Nombre', sortable: true },
-            { key: 'location', title: 'Ubicación' },
-            { 
-                key: 'start_date', 
-                title: 'Fecha Inicio',
-                render: (value) => uiManager.formatDate(value)
-            },
-            { 
-                key: 'end_date', 
-                title: 'Fecha Fin',
-                render: (value) => uiManager.formatDate(value)
-            },
+            { key: 'id_proyecto', title: 'ID', sortable: true },
+            { key: 'nombre_proyecto', title: 'Nombre Proyecto', sortable: true },
+            { key: 'tipo_proyecto', title: 'Tipo Proyecto', sortable: true },
+            { key: 'nombre_barrio', title: 'Barrio', sortable: true },
             { 
                 key: 'status', 
                 title: 'Estado',
                 render: (value) => {
                     const statusColors = {
-                        'PLANNING': 'secondary',
-                        'ACTIVE': 'success',
-                        'PAUSED': 'warning',
-                        'COMPLETED': 'info',
-                        'CANCELLED': 'danger'
+                        'ACTIVO': 'success',
+                        'INACTIVO': 'secondary',
+                        'EN_PROGRESO': 'warning',
+                        'COMPLETADO': 'info',
+                        'CANCELADO': 'danger'
                     };
-                    return `<span class="badge badge-${statusColors[value] || 'secondary'}">${value}</span>`;
+                    const status = value || 'ACTIVO';
+                    return `<span class="badge badge-${statusColors[status] || 'secondary'}">${status}</span>`;
                 }
             },
             {
                 key: 'actions',
                 title: 'Acciones',
                 render: (value, row) => /*html*/ `
-                    <button class="btn btn-sm btn-primary" onclick="projectsManager.editProject(${row.id})">
+                    <button class="btn btn-sm btn-primary" onclick="projectsManager.editProject(${row.id_proyecto})">
                         <i class="fas fa-edit"></i>
                     </button>
-                    <button class="btn btn-sm btn-info" onclick="projectsManager.viewProjectDetails(${row.id})">
+                    <button class="btn btn-sm btn-info" onclick="projectsManager.viewProjectDetails(${row.id_proyecto})">
                         <i class="fas fa-eye"></i>
                     </button>
-                    <button class="btn btn-sm btn-danger" onclick="projectsManager.deleteProject(${row.id})">
+                    <button class="btn btn-sm btn-danger" onclick="projectsManager.deleteProject(${row.id_proyecto})">
                         <i class="fas fa-trash"></i>
                     </button>
                 `
@@ -116,68 +108,26 @@ export const projectsUI = {
         const modalContent = /*html*/ `
             <form id="project-form" data-form="project">
                 <div class="row">
-                    <div class="col-md-6">
+                    <div class="col-md-8">
                         <div class="form-group">
-                            <label class="form-label">Código *</label>
-                            <input type="text" name="code" class="form-control" required data-label="Código" value="${project ? project.code : ''}">
+                            <label class="form-label">Nombre Proyecto *</label>
+                            <input type="text" name="nombre_proyecto" class="form-control" required data-label="Nombre Proyecto" value="${project ? project.nombre_proyecto : ''}">
                         </div>
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-md-4">
                         <div class="form-group">
-                            <label class="form-label">Nombre *</label>
-                            <input type="text" name="name" class="form-control" required data-label="Nombre" value="${project ? project.name : ''}">
+                            <label class="form-label">Tipo Proyecto *</label>
+                            <input type="text" name="tipo_proyecto" class="form-control" required data-label="Tipo Proyecto" value="${project ? project.tipo_proyecto : ''}">
                         </div>
                     </div>
                 </div>
                 <div class="row">
                     <div class="col-md-12">
                         <div class="form-group">
-                            <label class="form-label">Ubicación *</label>
-                            <input type="text" name="location" class="form-control" required data-label="Ubicación" value="${project ? project.location : ''}">
+                            <label class="form-label">Barrio *</label>
+                            <input type="text" name="id_barrio" class="form-control" required data-label="Barrio" value="${project ? project.id_barrio : ''}">
                         </div>
                     </div>
-                </div>
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label class="form-label">Fecha Inicio *</label>
-                            <input type="date" name="start_date" class="form-control" required data-label="Fecha Inicio" value="${project ? project.start_date : ''}">
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label class="form-label">Fecha Fin Estimada</label>
-                            <input type="date" name="end_date" class="form-control" value="${project ? project.end_date : ''}">
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label class="form-label">Presupuesto</label>
-                            <input type="number" name="budget" class="form-control" min="0" step="0.01" value="${project ? project.budget : ''}">
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label class="form-label">Estado</label>
-                            <select name="status" class="form-control">
-                                <option value="PLANNING" ${project && project.status === 'PLANNING' ? 'selected' : ''}>Planificación</option>
-                                <option value="ACTIVE" ${project && project.status === 'ACTIVE' ? 'selected' : ''}>Activo</option>
-                                <option value="PAUSED" ${project && project.status === 'PAUSED' ? 'selected' : ''}>Pausado</option>
-                                <option value="COMPLETED" ${project && project.status === 'COMPLETED' ? 'selected' : ''}>Completado</option>
-                                <option value="CANCELLED" ${project && project.status === 'CANCELLED' ? 'selected' : ''}>Cancelado</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Supervisor</label>
-                    <input type="text" name="supervisor" class="form-control" value="${project ? project.supervisor : ''}">
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Descripción</label>
-                    <textarea name="description" class="form-control" rows="3">${project ? project.description : ''}</textarea>
                 </div>
             </form>
         `;
@@ -200,46 +150,30 @@ export const projectsUI = {
             <div class="project-details">
                 <div class="row">
                     <div class="col-md-6">
-                        <strong>Código:</strong> ${project.code}
+                        <strong>ID Proyecto:</strong> ${project.id_proyecto}
                     </div>
                     <div class="col-md-6">
-                        <strong>Estado:</strong> <span class="badge badge-info">${project.status}</span>
+                        <strong>Estado:</strong> <span class="badge badge-info">${project.status || 'ACTIVO'}</span>
                     </div>
                 </div>
                 <div class="row mt-2">
                     <div class="col-md-12">
-                        <strong>Nombre:</strong> ${project.name}
+                        <strong>Nombre Proyecto:</strong> ${project.nombre_proyecto}
+                    </div>
+                </div>
+                <div class="row mt-2">
+                    <div class="col-md-6">
+                        <strong>Tipo Proyecto:</strong> ${project.tipo_proyecto}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Barrio:</strong> ${project.nombre_barrio || 'No asignado'}
                     </div>
                 </div>
                 <div class="row mt-2">
                     <div class="col-md-12">
-                        <strong>Ubicación:</strong> ${project.location}
+                        <strong>ID Barrio:</strong> ${project.id_barrio}
                     </div>
                 </div>
-                <div class="row mt-2">
-                    <div class="col-md-6">
-                        <strong>Fecha Inicio:</strong> ${uiManager.formatDate(project.start_date)}
-                    </div>
-                    <div class="col-md-6">
-                        <strong>Fecha Fin:</strong> ${uiManager.formatDate(project.end_date)}
-                    </div>
-                </div>
-                <div class="row mt-2">
-                    <div class="col-md-6">
-                        <strong>Presupuesto:</strong> ${project.budget ? uiManager.formatCurrency(project.budget) : 'No definido'}
-                    </div>
-                    <div class="col-md-6">
-                        <strong>Supervisor:</strong> ${project.supervisor || 'No asignado'}
-                    </div>
-                </div>
-                ${project.description ? /*html*/ `
-                    <div class="row mt-2">
-                        <div class="col-md-12">
-                            <strong>Descripción:</strong><br>
-                            ${project.description}
-                        </div>
-                    </div>
-                ` : ''}
             </div>
         `;
 

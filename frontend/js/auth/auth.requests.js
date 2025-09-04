@@ -1,4 +1,6 @@
 // API requests for authentication
+import { addAuthHeader } from './auth.js';
+
 export const authRequests = {
     /**
      * Login request to authenticate user
@@ -27,8 +29,10 @@ export const authRequests = {
      */
     async logout() {
         try {
+            const token = localStorage.getItem('copapi_auth_token');
             await fetch('/api/auth/logout', {
-                method: 'POST'
+                method: 'POST',
+                headers: addAuthHeader()
             });
         } catch (error) {
             console.error('Logout request failed:', error);
@@ -42,7 +46,10 @@ export const authRequests = {
      */
     async getCurrentUser() {
         try {
-            const response = await fetch('/api/auth/profile');
+            const token = localStorage.getItem('copapi_auth_token');
+            const response = await fetch('/api/auth/profile', {
+                headers: addAuthHeader()
+            });
             
             if (response.ok) {
                 return await response.json();
@@ -51,6 +58,51 @@ export const authRequests = {
             throw new Error('Failed to fetch user profile');
         } catch (error) {
             console.error('Get user profile request failed:', error);
+            throw error;
+        }
+    },
+
+    /**
+     * Get current user info (simpler version)
+     * @returns {Promise} - API response with user data
+     */
+    async getCurrentUserSimple() {
+        try {
+            const token = localStorage.getItem('copapi_auth_token');
+            const response = await fetch('/api/auth/me', {
+                headers: addAuthHeader()
+            });
+            
+            if (response.ok) {
+                return await response.json();
+            }
+            
+            throw new Error('Failed to fetch user info');
+        } catch (error) {
+            console.error('Get user info request failed:', error);
+            throw error;
+        }
+    },
+
+    /**
+     * Validate current token
+     * @returns {Promise} - API response with validation result
+     */
+    async validateToken() {
+        try {
+            const token = localStorage.getItem('copapi_auth_token');
+            const response = await fetch('/api/auth/validate-token', {
+                method: 'POST',
+                headers: addAuthHeader()
+            });
+            
+            if (response.ok) {
+                return await response.json();
+            }
+            
+            throw new Error('Failed to validate token');
+        } catch (error) {
+            console.error('Validate token request failed:', error);
             throw error;
         }
     }

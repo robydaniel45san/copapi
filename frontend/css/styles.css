@@ -68,15 +68,7 @@ body.modal-open {
     height: 100vh;
     overflow-y: auto;
     z-index: 100;
-}
-
-.logo-container {
-    padding: 20px;
-    background-color: var(--primary-color);
-    color: var(--white);
-    display: flex;
-    align-items: center;
-    gap: 10px;
+    transition: transform 0.1s ease-out;
 }
 
 .logo-container i {
@@ -165,15 +157,6 @@ body.modal-open {
 #logoutBtn:hover a {
     color: var(--white);
     background-color: var(--danger-color);
-}
-
-/* Main Content */
-.main-content {
-    margin-left: 280px;
-    padding: 20px;
-    min-height: 100vh;
-    background-color: var(--light-bg);
-    transition: margin 0.3s ease;
 }
 
 /* Ajustes para el contenido cuando el menú está colapsado */
@@ -742,7 +725,7 @@ body.modal-open {
 /* Responsive Design */
 @media (max-width: 768px) {
     .sidebar {
-        top: 70px;
+        top: 60px;
         transform: translateX(-100%);
     }
     

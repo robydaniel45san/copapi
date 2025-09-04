@@ -1,4 +1,8 @@
 // Users management logic
+import { uiManager } from '../core/ui.js';
+import { usersUI } from './users.ui.js';
+import { usersRequests } from './users.requests.js';
+
 class UsersManager {
     constructor() {
         this.users = [];
@@ -7,7 +11,6 @@ class UsersManager {
 
     async loadUsers() {
         try {
-            uiManager.showLoading(document.getElementById('users'));
             const response = await usersRequests.getUsers();
             
             if (response.success) {
@@ -19,8 +22,6 @@ class UsersManager {
         } catch (error) {
             console.error('Error loading users:', error);
             uiManager.showToast('Error cargando usuarios', 'error');
-        } finally {
-            uiManager.hideLoading(document.getElementById('users'));
         }
     }
 
@@ -30,24 +31,44 @@ class UsersManager {
     }
 
     async saveUser() {
+        console.log('saveUser called');
         const form = document.getElementById('user-form');
+        
+        if (!form) {
+            console.error('Form not found');
+            uiManager.showToast('Error: Formulario no encontrado', 'error');
+            return;
+        }
+
+        console.log('Form found, validating...');
         const validation = uiManager.validateForm(form);
 
         if (!validation.isValid) {
+            console.log('Validation failed:', validation.errors);
             uiManager.showToast(validation.errors.join('<br>'), 'error');
             return;
         }
 
+        console.log('Validation passed, getting form data...');
         const formData = new FormData(form);
         const userData = Object.fromEntries(formData.entries());
+        
+        console.log('Form data:', userData);
+        console.log('Current user for editing:', this.currentUser);
 
         try {
             let response;
             if (this.currentUser) {
+                console.log('Updating user:', this.currentUser.id);
+                console.log('Sending update request with data:', userData);
+                console.log('Update endpoint:', `/api/auth/users/${this.currentUser.id}`);
                 response = await usersRequests.updateUser(this.currentUser.id, userData);
             } else {
+                console.log('Creating new user');
                 response = await usersRequests.createUser(userData);
             }
+
+            console.log('API response:', response);
 
             if (response.success) {
                 uiManager.showToast(
@@ -88,9 +109,9 @@ class UsersManager {
                 return;
             }
 
-            const confirmed = await uiManager.showConfirmDialog(
-                '¿Eliminar Usuario?',
-                `¿Está seguro que desea eliminar al usuario "${user.username}"?`
+            const confirmed = await uiManager.confirm(
+                `¿Está seguro que desea eliminar al usuario "${user.username}"?`,
+                'Confirmar Eliminación'
             );
 
             if (!confirmed) return;
@@ -116,4 +137,6 @@ class UsersManager {
 }
 
 // Global instance
-window.usersManager = new UsersManager();
+const usersManager = new UsersManager();
+window.usersManager = usersManager;
+export { usersManager };

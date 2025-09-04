@@ -54,25 +54,49 @@ class AuthService:
         }
 
 def login_required(f):
-    """Decorador para requerir autenticación (deshabilitado)"""
+    """Decorador para requerir autenticación"""
     @wraps(f)
     def decorated(*args, **kwargs):
-        # Authentication is disabled, so just proceed
-        request.current_user = {
-            'user_id': 1,
-            'username': 'testuser',
-            'role': 'Administrador',
-            'nombre_completo': 'Usuario de Prueba'
-        }
-        return f(*args, **kwargs)
+        # For now, we'll check for a simple token in the header
+        # In a real implementation, you would validate JWT tokens
+        auth_header = request.headers.get('Authorization')
+        
+        if not auth_header or not auth_header.startswith('Bearer '):
+            return jsonify({'success': False, 'message': 'Token de autenticación requerido'}), 401
+        
+        # Extract token (simple validation for now)
+        token = auth_header.split(' ')[1]
+        
+        # For development, accept a simple token
+        if token == 'dev-token':
+            request.current_user = {
+                'user_id': 1,
+                'username': 'testuser',
+                'role': 'Administrador',
+                'nombre_completo': 'Usuario de Prueba'
+            }
+            return f(*args, **kwargs)
+        
+        # If you need real token validation, implement it here
+        return jsonify({'success': False, 'message': 'Token inválido'}), 401
+    
     return decorated
 
 def role_required(roles):
-    """Decorador para requerir roles específicos (deshabilitado)"""
+    """Decorador para requerir roles específicos"""
     def decorator(f):
         @wraps(f)
         def decorated_function(*args, **kwargs):
-            # Role check is disabled, so just proceed
+            # Get current user from request context
+            current_user = getattr(request, 'current_user', None)
+            
+            if not current_user:
+                return jsonify({'success': False, 'message': 'Usuario no autenticado'}), 401
+            
+            # Check if user has required role
+            if current_user['role'] not in roles:
+                return jsonify({'success': False, 'message': 'Permisos insuficientes'}), 403
+            
             return f(*args, **kwargs)
         return decorated_function
     return decorator

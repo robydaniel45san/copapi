@@ -1,4 +1,6 @@
 // API requests for reports domain
+import { addAuthHeader } from '../auth/auth.js';
+
 export const reportsRequests = {
     /**
      * Get inventory summary report
@@ -6,7 +8,9 @@ export const reportsRequests = {
      */
     async getInventorySummary() {
         try {
-            const response = await fetch('/api/reports/inventory-summary');
+            const response = await fetch('/api/reports/inventory-summary', {
+                headers: addAuthHeader()
+            });
             return await response.json();
         } catch (error) {
             console.error('Error fetching inventory summary:', error);
@@ -22,7 +26,9 @@ export const reportsRequests = {
     async getMovementsReport(filters = {}) {
         try {
             const params = new URLSearchParams(filters);
-            const response = await fetch(`/api/reports/movements?${params.toString()}`);
+            const response = await fetch(`/api/reports/movements?${params.toString()}`, {
+                headers: addAuthHeader()
+            });
             return await response.json();
         } catch (error) {
             console.error('Error fetching movements report:', error);
@@ -37,7 +43,9 @@ export const reportsRequests = {
      */
     async getProjectMaterialsReport(projectId) {
         try {
-            const response = await fetch(`/api/reports/project-materials?project_id=${projectId}`);
+            const response = await fetch(`/api/reports/project-materials?project_id=${projectId}`, {
+                headers: addAuthHeader()
+            });
             return await response.json();
         } catch (error) {
             console.error('Error fetching project materials report:', error);
@@ -51,7 +59,9 @@ export const reportsRequests = {
      */
     async getLowStockReport() {
         try {
-            const response = await fetch('/api/reports/low-stock');
+            const response = await fetch('/api/reports/low-stock', {
+                headers: addAuthHeader()
+            });
             return await response.json();
         } catch (error) {
             console.error('Error fetching low stock report:', error);
@@ -67,7 +77,9 @@ export const reportsRequests = {
      */
     async getMonthlySummary(year, month) {
         try {
-            const response = await fetch(`/api/reports/monthly-summary?year=${year}&month=${month}`);
+            const response = await fetch(`/api/reports/monthly-summary?year=${year}&month=${month}`, {
+                headers: addAuthHeader()
+            });
             return await response.json();
         } catch (error) {
             console.error('Error fetching monthly summary:', error);
@@ -83,7 +95,9 @@ export const reportsRequests = {
     async getSupplierPerformance(filters = {}) {
         try {
             const params = new URLSearchParams(filters);
-            const response = await fetch(`/api/reports/supplier-performance?${params.toString()}`);
+            const response = await fetch(`/api/reports/supplier-performance?${params.toString()}`, {
+                headers: addAuthHeader()
+            });
             return await response.json();
         } catch (error) {
             console.error('Error fetching supplier performance:', error);
@@ -101,7 +115,7 @@ export const reportsRequests = {
         try {
             const response = await fetch(`/api/reports/export/${reportType}`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: addAuthHeader(),
                 body: JSON.stringify({ filters })
             });
             return await response.json();
@@ -117,7 +131,9 @@ export const reportsRequests = {
      */
     async getDashboardData() {
         try {
-            const response = await fetch('/api/reports/dashboard');
+            const response = await fetch('/api/reports/dashboard', {
+                headers: addAuthHeader()
+            });
             return await response.json();
         } catch (error) {
             console.error('Error fetching dashboard data:', error);

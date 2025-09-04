@@ -1,5 +1,5 @@
 // UI functions for inventory domain
-const inventoryUI = {
+export const inventoryUI = {
     /**
      * Renders the entire inventory section.
      */

@@ -1,4 +1,4 @@
-from backend.config.database import db
+from backend.shared.database import db
 from datetime import datetime
 
 class InventoryRepository:
@@ -20,7 +20,7 @@ class InventoryRepository:
         JOIN Almacenes a ON i.id_almacen = a.id_almacen
         ORDER BY a.nombre, m.nombre_material
         """
-        return db.execute_query(query)
+        return db.fetch_all(query)
         
     def get_stock_by_material(self, material_id, almacen_id=1):
         """Get stock for a specific material in a warehouse"""
@@ -31,7 +31,7 @@ class InventoryRepository:
         FROM Inventario i
         WHERE i.id_material = %s AND i.id_almacen = %s
         """
-        result = db.execute_query(query, (material_id, almacen_id))
+        result = db.fetch_all(query, (material_id, almacen_id))
         return result[0] if result else None
 
     def create_ingress(self, ingress_data):
@@ -39,26 +39,29 @@ class InventoryRepository:
         try:
             # 1. Create movement record
             movement_query = """
-            INSERT INTO Movimientos (tipo_movimiento, fecha_movimiento, id_almacen)
-            VALUES (%s, %s, %s)
+            INSERT INTO Movimientos (tipo_movimiento, fecha, id_usuario_registra, id_almacen_destino, comentario, id_proyecto)
+            VALUES (%s, %s, %s, %s, %s, %s)
             """
             movement_params = (
-                'entrada',
-                ingress_data.get('fecha_movimiento', datetime.now().date()),
-                ingress_data.get('id_almacen', 1)
+                'Ingreso por Compra',
+                ingress_data.get('fecha', datetime.now()),
+                ingress_data.get('id_usuario_registra', 1),
+                ingress_data.get('id_almacen_destino', 1),
+                ingress_data.get('comentario', 'Ingreso manual'),
+                None
             )
             
             # Execute and get the movement ID
-            db.execute_query(movement_query, movement_params, commit=True)
+            db.execute(movement_query, movement_params)
             
             # Get the last inserted movement ID
             movement_id_query = "SELECT LAST_INSERT_ID() as id"
-            movement_result = db.execute_query(movement_id_query)
+            movement_result = db.fetch_one(movement_id_query)
             movement_id = movement_result[0]['id']
             
             # 2. Create movement detail
             detail_query = """
-            INSERT INTO Detallemovimiento (id_movimiento, id_material, cantidad)
+            INSERT INTO DetalleMovimiento (id_movimiento, id_material, cantidad)
             VALUES (%s, %s, %s)
             """
             detail_params = (
@@ -66,7 +69,7 @@ class InventoryRepository:
                 ingress_data['id_material'],
                 ingress_data['cantidad']
             )
-            db.execute_query(detail_query, detail_params, commit=True)
+            db.execute(detail_query, detail_params)
             
             # 3. Update inventory stock
             self._update_inventory_stock(
@@ -96,20 +99,23 @@ class InventoryRepository:
             
             # 2. Create movement record
             movement_query = """
-            INSERT INTO Movimientos (tipo_movimiento, fecha_movimiento, id_almacen)
-            VALUES (%s, %s, %s)
+            INSERT INTO Movimientos (tipo_movimiento, fecha, id_usuario_registra, id_almacen_origen, comentario, id_proyecto)
+            VALUES (%s, %s, %s, %s, %s, %s)
             """
             movement_params = (
-                'salida',
-                egress_data.get('fecha_movimiento', datetime.now().date()),
-                egress_data.get('id_almacen', 1)
+                'Salida a Proyecto',
+                egress_data.get('fecha', datetime.now()),
+                egress_data.get('id_usuario_registra', 1),
+                egress_data.get('id_almacen_origen', 1),
+                egress_data.get('comentario', 'Salida manual'),
+                egress_data.get('id_proyecto')
             )
             
-            db.execute_query(movement_query, movement_params, commit=True)
+            db.execute(movement_query, movement_params)
             
             # Get the last inserted movement ID
             movement_id_query = "SELECT LAST_INSERT_ID() as id"
-            movement_result = db.execute_query(movement_id_query)
+            movement_result = db.fetch_one(movement_id_query)
             movement_id = movement_result[0]['id']
             
             # 3. Create movement detail
@@ -122,7 +128,7 @@ class InventoryRepository:
                 egress_data['id_material'],
                 egress_data['cantidad']
             )
-            db.execute_query(detail_query, detail_params, commit=True)
+            db.execute(detail_query, detail_params)
             
             # 4. Update inventory stock
             self._update_inventory_stock(
@@ -145,7 +151,7 @@ class InventoryRepository:
         SELECT stock FROM Inventario 
         WHERE id_material = %s AND id_almacen = %s
         """
-        result = db.execute_query(check_query, (material_id, almacen_id))
+        result = db.fetch_one(check_query, (material_id, almacen_id))
         
         if result:
             # Update existing record
@@ -160,7 +166,7 @@ class InventoryRepository:
             SET stock = %s, ultima_actualizacion = %s
             WHERE id_material = %s AND id_almacen = %s
             """
-            db.execute_query(update_query, (new_stock, datetime.now(), material_id, almacen_id), commit=True)
+            db.execute(update_query, (new_stock, datetime.now(), material_id, almacen_id))
         else:
             # Create new inventory record (only for ingress)
             if tipo_movimiento == 'entrada':
@@ -168,50 +174,50 @@ class InventoryRepository:
                 INSERT INTO Inventario (id_almacen, id_material, stock, ultima_actualizacion)
                 VALUES (%s, %s, %s, %s)
                 """
-                db.execute_query(insert_query, (almacen_id, material_id, cantidad, datetime.now()), commit=True)
+                db.execute(insert_query, (almacen_id, material_id, cantidad, datetime.now()))
 
     def get_ingress_history(self, limit=100):
         """Get ingress movement history"""
         query = """
         SELECT 
-            m.fecha_movimiento,
+            m.fecha,
             mat.nombre_material,
             dm.cantidad,
             a.nombre as nombre_almacen
         FROM Movimientos m
-        JOIN Detallemovimiento dm ON m.id_movimiento = dm.id_movimiento
+        JOIN DetalleMovimiento dm ON m.id_movimiento = dm.id_movimiento
         JOIN Materiales mat ON dm.id_material = mat.id_material
-        JOIN Almacenes a ON m.id_almacen = a.id_almacen
-        WHERE m.tipo_movimiento = 'entrada'
-        ORDER BY m.fecha_movimiento DESC
+        JOIN Almacenes a ON m.id_almacen_destino = a.id_almacen
+        WHERE m.tipo_movimiento = 'Ingreso por Compra'
+        ORDER BY m.fecha DESC
         LIMIT %s
         """
-        return db.execute_query(query, (limit,))
+        return db.fetch_all(query, (limit,))
 
     def get_egress_history(self, limit=100):
         """Get egress movement history"""
         query = """
         SELECT
-            m.fecha_movimiento,
+            m.fecha,
             mat.nombre_material,
             dm.cantidad,
             a.nombre as nombre_almacen
         FROM Movimientos m
-        JOIN Detallemovimiento dm ON m.id_movimiento = dm.id_movimiento
+        JOIN DetalleMovimiento dm ON m.id_movimiento = dm.id_movimiento
         JOIN Materiales mat ON dm.id_material = mat.id_material
-        JOIN Almacenes a ON m.id_almacen = a.id_almacen
-        WHERE m.tipo_movimiento = 'salida'
-        ORDER BY m.fecha_movimiento DESC
+        JOIN Almacenes a ON m.id_almacen_origen = a.id_almacen
+        WHERE m.tipo_movimiento = 'Salida a Proyecto'
+        ORDER BY m.fecha DESC
         LIMIT %s
         """
-        return db.execute_query(query, (limit,))
+        return db.fetch_all(query, (limit,))
     
     def get_all_almacenes(self):
         """Get all warehouses"""
         query = "SELECT id_almacen, nombre as nombre_almacen FROM Almacenes ORDER BY nombre_almacen"
-        return db.execute_query(query)
+        return db.fetch_all(query)
     
     def create_almacen(self, nombre_almacen):
         """Create a new warehouse"""
         query = "INSERT INTO Almacenes (nombre) VALUES (%s)"
-        return db.execute_query(query, (nombre_almacen,), commit=True)
+        return db.execute(query, (nombre_almacen,), return_id=True)

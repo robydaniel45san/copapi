@@ -1,5 +1,7 @@
 // API requests for materials domain
-const materialsRequests = {
+import { addAuthHeader } from '../auth/auth.js';
+
+export const materialsRequests = {
     /**
      * Get all materials
      * @returns {Promise} - API response
@@ -7,6 +9,7 @@ const materialsRequests = {
     async getMaterials() {
         try {
             const response = await fetch('/api/materials', {
+                headers: addAuthHeader()
             });
             return await response.json();
         } catch (error) {
@@ -22,9 +25,12 @@ const materialsRequests = {
      */
     async createMaterial(materialData) {
         try {
+            const headers = addAuthHeader();
+            headers['Content-Type'] = 'application/json';
+            
             const response = await fetch('/api/materials', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: headers,
                 body: JSON.stringify(materialData)
             });
             return await response.json();
@@ -42,9 +48,12 @@ const materialsRequests = {
      */
     async updateMaterial(materialId, materialData) {
         try {
+            const headers = addAuthHeader();
+            headers['Content-Type'] = 'application/json';
+            
             const response = await fetch(`/api/materials/${materialId}`, {
                 method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
+                headers: headers,
                 body: JSON.stringify(materialData)
             });
             return await response.json();
@@ -63,6 +72,7 @@ const materialsRequests = {
         try {
             const response = await fetch(`/api/materials/${materialId}`, {
                 method: 'DELETE',
+                headers: addAuthHeader()
             });
             return await response.json();
         } catch (error) {
@@ -78,9 +88,12 @@ const materialsRequests = {
      */
     async exportMaterials() {
         try {
+            const headers = addAuthHeader();
+            headers['Content-Type'] = 'application/json';
+            
             const response = await fetch('/api/reports/export/materials', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: headers,
                 body: JSON.stringify({ filters: {} }) // Assuming no specific filters for now
             });
             return await response.json();

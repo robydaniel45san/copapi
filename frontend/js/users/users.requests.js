@@ -1,5 +1,7 @@
 // API requests for users domain
-const usersRequests = {
+import { addAuthHeader } from '../auth/auth.js';
+
+export const usersRequests = {
     /**
      * Get all users (admin only)
      * @returns {Promise} - API response
@@ -7,6 +9,7 @@ const usersRequests = {
     async getUsers() {
         try {
             const response = await fetch('/api/auth/users', {
+                headers: addAuthHeader()
             });
             return await response.json();
         } catch (error) {
@@ -22,9 +25,12 @@ const usersRequests = {
      */
     async createUser(userData) {
         try {
+            const headers = addAuthHeader();
+            headers['Content-Type'] = 'application/json';
+            
             const response = await fetch('/api/auth/register', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: headers,
                 body: JSON.stringify(userData)
             });
             return await response.json();
@@ -42,12 +48,27 @@ const usersRequests = {
      */
     async updateUser(userId, userData) {
         try {
-            const response = await fetch(`/api/auth/profile/${userId}`, { // Assuming an admin endpoint for updating any user
+            const headers = addAuthHeader();
+            headers['Content-Type'] = 'application/json';
+            
+            const url = `/api/auth/profile/${userId}`;
+            console.log('Sending PUT request to:', url);
+            console.log('Request headers:', headers);
+            console.log('Request body:', JSON.stringify(userData));
+            
+            const response = await fetch(url, {
                 method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
+                headers: headers,
                 body: JSON.stringify(userData)
             });
-            return await response.json();
+            
+            console.log('Response status:', response.status);
+            console.log('Response ok:', response.ok);
+            
+            const responseData = await response.json();
+            console.log('Response data:', responseData);
+            
+            return responseData;
         } catch (error) {
             console.error('Error updating user:', error);
             throw error;
@@ -61,8 +82,9 @@ const usersRequests = {
      */
     async deleteUser(userId) {
         try {
-            const response = await fetch(`/api/auth/users/${userId}`, { // Assuming an admin endpoint for deleting any user
+            const response = await fetch(`/api/auth/users/${userId}`, {
                 method: 'DELETE',
+                headers: addAuthHeader()
             });
             return await response.json();
         } catch (error) {

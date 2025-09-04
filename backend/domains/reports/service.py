@@ -194,31 +194,61 @@ class ReportsService:
     def get_dashboard_summary(self):
         """Get combined dashboard summary data"""
         try:
-            inventory_summary = self.get_inventory_summary_report()
-            low_stock_alert = self.get_low_stock_report()
+            # Get inventory summary with fallback
+            inventory_result = self.get_inventory_summary_report()
+            inventory_summary = inventory_result.get('report', {}) if inventory_result.get('success') else {}
             
+            # Get low stock alert with fallback
+            low_stock_result = self.get_low_stock_report()
+            low_stock_alert = low_stock_result.get('report', {}) if low_stock_result.get('success') else {}
+            
+            # Get monthly summary with fallback
             current_date = datetime.now()
-            monthly_summary = self.get_monthly_summary_report(current_date.year, current_date.month)
+            monthly_result = self.get_monthly_summary_report(current_date.year, current_date.month)
+            monthly_summary = monthly_result.get('report', {}) if monthly_result.get('success') else {}
             
-            # Placeholder for active projects count and today's movements
-            # These would require additional repository methods or logic
-            active_projects_count = 0
-            today_movements_count = 0
+            # Safe data extraction with defaults
+            total_materials = inventory_summary.get('total_materials', 0)
+            low_stock_count = len(low_stock_alert.get('materials', []))
             
             return {
                 'success': True,
                 'report': {
-                    'inventory_summary': inventory_summary.get('report', {}),
-                    'low_stock_alert': low_stock_alert.get('report', {}),
-                    'monthly_summary': monthly_summary.get('report', {}),
-                    'active_projects_count': active_projects_count,
-                    'today_movements_count': today_movements_count,
+                    'inventory_summary': {
+                        'total_materials': total_materials,
+                        'materials': inventory_summary.get('materials', [])
+                    },
+                    'low_stock_alert': {
+                        'count': low_stock_count,
+                        'materials': low_stock_alert.get('materials', [])
+                    },
+                    'monthly_summary': monthly_summary,
+                    'active_projects_count': 0,  # Placeholder
+                    'today_movements_count': 0,  # Placeholder
                     'last_updated': datetime.now().isoformat()
                 }
             }
         except Exception as e:
             print(f"Error in get_dashboard_summary: {e}")
-            return {'success': False, 'message': f'Error generating dashboard summary: {str(e)}'}
+            # Return a basic dashboard even if there are errors
+            return {
+                'success': True,
+                'report': {
+                    'inventory_summary': {
+                        'total_materials': 0,
+                        'materials': []
+                    },
+                    'low_stock_alert': {
+                        'count': 0,
+                        'materials': []
+                    },
+                    'monthly_summary': {},
+                    'active_projects_count': 0,
+                    'today_movements_count': 0,
+                    'last_updated': datetime.now().isoformat(),
+                    'error': f'Some data could not be loaded: {str(e)}'
+                }
+            }
     
     def export_report_to_json(self, report_type, filters=None):
         """Export report data to JSON format"""

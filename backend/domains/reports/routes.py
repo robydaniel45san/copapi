@@ -13,12 +13,12 @@ def get_inventory_summary():
         result = reports_service.get_inventory_summary_report()
         
         if result['success']:
-            return jsonify(result['report']), 200
+            return jsonify(result), 200
         else:
-            return jsonify({'error': result['message']}), 500
+            return jsonify({'success': False, 'message': result['message']}), 500
     
     except Exception as e:
-        return jsonify({'error': 'Internal server error'}), 500
+        return jsonify({'success': False, 'message': 'Internal server error'}), 500
 
 @reports_bp.route('/movements', methods=['GET'])
 @login_required
@@ -38,12 +38,12 @@ def get_movements_report():
         result = reports_service.get_movements_report(filters)
         
         if result['success']:
-            return jsonify(result['report']), 200
+            return jsonify(result), 200
         else:
-            return jsonify({'error': result['message']}), 400
+            return jsonify({'success': False, 'message': result['message']}), 400
     
     except Exception as e:
-        return jsonify({'error': 'Internal server error'}), 500
+        return jsonify({'success': False, 'message': 'Internal server error'}), 500
 
 @reports_bp.route('/project-materials', methods=['GET'])
 @login_required
@@ -54,12 +54,12 @@ def get_project_materials_report():
         result = reports_service.get_project_materials_report(project_id)
         
         if result['success']:
-            return jsonify(result['report']), 200
+            return jsonify(result), 200
         else:
-            return jsonify({'error': result['message']}), 500
+            return jsonify({'success': False, 'message': result['message']}), 500
     
     except Exception as e:
-        return jsonify({'error': 'Internal server error'}), 500
+        return jsonify({'success': False, 'message': 'Internal server error'}), 500
 
 @reports_bp.route('/low-stock', methods=['GET'])
 @login_required
@@ -69,12 +69,12 @@ def get_low_stock_report():
         result = reports_service.get_low_stock_report()
         
         if result['success']:
-            return jsonify(result['report']), 200
+            return jsonify(result), 200
         else:
-            return jsonify({'error': result['message']}), 500
+            return jsonify({'success': False, 'message': result['message']}), 500
     
     except Exception as e:
-        return jsonify({'error': 'Internal server error'}), 500
+        return jsonify({'success': False, 'message': 'Internal server error'}), 500
 
 @reports_bp.route('/monthly-summary', methods=['GET'])
 @login_required
@@ -87,12 +87,12 @@ def get_monthly_summary():
         result = reports_service.get_monthly_summary_report(year, month)
         
         if result['success']:
-            return jsonify(result['report']), 200
+            return jsonify(result), 200
         else:
-            return jsonify({'error': result['message']}), 400
+            return jsonify({'success': False, 'message': result['message']}), 400
     
     except Exception as e:
-        return jsonify({'error': 'Internal server error'}), 500
+        return jsonify({'success': False, 'message': 'Internal server error'}), 500
 
 @reports_bp.route('/supplier-performance', methods=['GET'])
 @login_required
@@ -110,12 +110,12 @@ def get_supplier_performance():
         result = reports_service.get_supplier_performance_report(filters)
         
         if result['success']:
-            return jsonify(result['report']), 200
+            return jsonify(result), 200
         else:
-            return jsonify({'error': result['message']}), 400
+            return jsonify({'success': False, 'message': result['message']}), 400
     
     except Exception as e:
-        return jsonify({'error': 'Internal server error'}), 500
+        return jsonify({'success': False, 'message': 'Internal server error'}), 500
 
 @reports_bp.route('/export/<report_type>', methods=['POST'])
 @login_required
@@ -131,10 +131,10 @@ def export_report(report_type):
         if result['success']:
             return jsonify(result['export_data']), 200
         else:
-            return jsonify({'error': result['message']}), 400
+            return jsonify({'success': False, 'message': result['message']}), 400
     
     except Exception as e:
-        return jsonify({'error': 'Internal server error'}), 500
+        return jsonify({'success': False, 'message': 'Internal server error'}), 500
 
 @reports_bp.route('/dashboard', methods=['GET'])
 @login_required
@@ -144,9 +144,9 @@ def get_dashboard_data():
         result = reports_service.get_dashboard_summary()
         
         if result['success']:
-            return jsonify(result['report']), 200
+            return jsonify(result), 200
         else:
-            return jsonify({'error': result['message']}), 500
+            return jsonify({'success': False, 'message': result['message']}), 500
     
     except Exception as e:
-        return jsonify({'error': 'Internal server error'}), 500
+        return jsonify({'success': False, 'message': 'Internal server error'}), 500

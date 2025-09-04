@@ -71,6 +71,7 @@ class UIManager {
                     <div class="modal-footer">
                         ${buttons.map(btn => `
                             <button type="button" class="btn btn-${btn.type || 'secondary'}" 
+                                    ${btn.id ? `id="${btn.id}"` : ''} 
                                     ${btn.action ? `onclick="${btn.action}"` : ''} 
                                     ${btn.dismiss ? 'data-dismiss="modal"' : ''}>
                                 ${btn.icon ? `<i class="fas fa-${btn.icon}"></i>` : ''}
@@ -150,19 +151,48 @@ class UIManager {
         const errors = [];
         const inputs = form.querySelectorAll('input[required], select[required], textarea[required]');
         
+        // Clear previous validation states
         inputs.forEach(input => {
-            if (!input.value.trim()) {
-                errors.push(`${input.dataset.label || input.name} es requerido`);
+            input.classList.remove('is-invalid');
+        });
+        
+        inputs.forEach(input => {
+            const value = input.value.trim();
+            const label = input.dataset.label || input.name;
+            
+            console.log(`Validating field: ${label}, value: "${value}", required: ${input.hasAttribute('required')}`);
+            
+            // Check if field is required and empty
+            if (input.hasAttribute('required') && !value) {
+                errors.push(`${label} es requerido`);
                 input.classList.add('is-invalid');
-            } else {
-                input.classList.remove('is-invalid');
+            }
+            
+            // Additional validation for specific field types
+            if (input.type === 'email' && value && !this.isValidEmail(value)) {
+                errors.push(`${label} no es un email válido`);
+                input.classList.add('is-invalid');
+            }
+            
+            // Minimum length validation
+            if (input.hasAttribute('minlength') && value.length < parseInt(input.getAttribute('minlength'))) {
+                errors.push(`${label} debe tener al menos ${input.getAttribute('minlength')} caracteres`);
+                input.classList.add('is-invalid');
             }
         });
 
+        console.log('Validation result:', { isValid: errors.length === 0, errors });
+        
         return {
             isValid: errors.length === 0,
             errors
         };
+    }
+
+    // Helper method for email validation
+    isValidEmail(email) {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return emailRegex.test(email);
     }
 
     // Table utilities
@@ -346,15 +376,59 @@ class UIManager {
     }
 
     // Application screen management
-    showLoginScreen() {
-        document.getElementById('loginScreen').style.display = 'flex';
-        document.getElementById('mainApp').style.display = 'none';
+    async showLoginScreen() {
+        console.log('Mostrando pantalla de login');
+        
+        try {
+            // Import component manager dynamically to avoid circular dependency
+            const { componentManager } = await import('./component-manager.js');
+            
+            // Show login page component
+            const loginInstance = await componentManager.showPage('loginPage');
+            
+            // Update user info if available
+            const { authManager } = await import('../auth/auth.js');
+            const currentUser = await authManager.getCurrentUser();
+            if (currentUser) {
+                if (loginInstance && typeof loginInstance.updateUserInfo === 'function') {
+                    loginInstance.updateUserInfo(currentUser);
+                }
+            }
+            
+            console.log('Login screen displayed successfully');
+            
+        } catch (error) {
+            console.error('Error showing login screen:', error);
+        }
     }
 
-    showMainApp() {
-        document.getElementById('loginScreen').style.display = 'none';
-        document.getElementById('mainApp').style.display = 'grid'; // Assuming main app uses grid layout
+    async showMainApp() {
+        console.log('Mostrando aplicación principal');
+        
+        try {
+            // Import component manager dynamically to avoid circular dependency
+            const { componentManager } = await import('./component-manager.js');
+            
+            // Show main app component
+            const mainAppInstance = await componentManager.showPage('mainApp');
+            
+            // Update user info in the main app
+            const { authManager } = await import('../auth/auth.js');
+            const currentUser = await authManager.getCurrentUser();
+            if (currentUser && mainAppInstance) {
+                mainAppInstance.updateUserInfo(currentUser);
+            }
+            
+            console.log('Main application displayed successfully');
+            
+        } catch (error) {
+            console.error('Error showing main app:', error);
+        }
     }
+
+    // Legacy initialization methods - now handled by individual components
+    // These methods are kept for backward compatibility but are no longer used
+    // Components now handle their own event listener initialization
 }
 
 export const uiManager = new UIManager();

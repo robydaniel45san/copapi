@@ -1,5 +1,7 @@
 // UI functions for the users domain
-const usersUI = {
+import { uiManager } from '../core/ui.js';
+
+export const usersUI = {
     /**
      * Renders the entire users section.
      */
@@ -14,7 +16,7 @@ const usersUI = {
             <div class="section-header">
                 <h2>Gestión de Usuarios</h2>
                 <div class="section-actions">
-                    <button onclick="usersManager.showCreateUserModal()" class="btn btn-primary" title="Crear nuevo usuario" aria-label="Crear nuevo usuario">
+                    <button id="create-user-btn" class="btn btn-primary" title="Crear nuevo usuario" aria-label="Crear nuevo usuario">
                         <i class="fas fa-plus"></i> Nuevo Usuario
                     </button>
                 </div>
@@ -24,6 +26,20 @@ const usersUI = {
                 <!-- Users table will be loaded here -->
             </div>
         `;
+
+        // Add event listener for create user button
+        setTimeout(() => {
+            const createBtn = document.getElementById('create-user-btn');
+            if (createBtn) {
+                createBtn.addEventListener('click', () => {
+                    if (window.usersManager) {
+                        window.usersManager.showCreateUserModal();
+                    } else {
+                        console.error('usersManager not found on window object');
+                    }
+                });
+            }
+        }, 100);
     },
 
     /**
@@ -36,17 +52,25 @@ const usersUI = {
 
         const columns = [
             { key: 'username', title: 'Usuario', sortable: true },
-            { key: 'nombre_completo', title: 'Nombre Completo', sortable: true },
+            { 
+                key: 'nombre_completo', 
+                title: 'Nombre Completo', 
+                sortable: true,
+                render: (value, row) => {
+                    // Try both possible field names
+                    return row.nombre_completo || row.full_name || '';
+                }
+            },
             { key: 'role', title: 'Rol', sortable: true },
             {
                 key: 'actions',
                 title: 'Acciones',
                 render: (value, row) => /*html*/ `
                     <div class="action-buttons">
-                        <button class="btn btn-sm btn-primary" onclick="usersManager.editUser(${row.id})" title="Editar">
+                        <button class="btn btn-sm btn-primary edit-user-btn" data-user-id="${row.id}" title="Editar">
                             <i class="fas fa-edit"></i>
                         </button>
-                        <button class="btn btn-sm btn-danger" onclick="usersManager.deleteUser(${row.id})" title="Eliminar">
+                        <button class="btn btn-sm btn-danger delete-user-btn" data-user-id="${row.id}" title="Eliminar">
                             <i class="fas fa-trash"></i>
                         </button>
                     </div>
@@ -57,6 +81,31 @@ const usersUI = {
         const table = uiManager.createDataTable(users, columns);
         container.innerHTML = '';
         container.appendChild(table);
+
+        // Add event listeners for action buttons
+        setTimeout(() => {
+            // Edit buttons
+            const editButtons = container.querySelectorAll('.edit-user-btn');
+            editButtons.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const userId = parseInt(e.target.closest('.edit-user-btn').dataset.userId);
+                    if (window.usersManager) {
+                        window.usersManager.editUser(userId);
+                    }
+                });
+            });
+
+            // Delete buttons
+            const deleteButtons = container.querySelectorAll('.delete-user-btn');
+            deleteButtons.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const userId = parseInt(e.target.closest('.delete-user-btn').dataset.userId);
+                    if (window.usersManager) {
+                        window.usersManager.deleteUser(userId);
+                    }
+                });
+            });
+        }, 100);
     },
 
     /**
@@ -66,28 +115,28 @@ const usersUI = {
     showCreateUserModal(user = null) {
         const modalContent = /*html*/ `
             <form id="user-form" data-form="user">
-                <div class="row">
-                    <div class="col-md-6">
+                <div class="form-row">
+                    <div class="form-col">
                         <div class="form-group">
                             <label class="form-label">Usuario *</label>
                             <input type="text" name="username" class="form-control" required data-label="Usuario" maxlength="50" value="${user ? user.username : ''}">
                         </div>
                     </div>
-                    <div class="col-md-6">
+                    <div class="form-col">
                         <div class="form-group">
                             <label class="form-label">Nombre Completo *</label>
-                            <input type="text" name="nombre_completo" class="form-control" required data-label="Nombre Completo" maxlength="100" value="${user ? user.nombre_completo : ''}">
+                            <input type="text" name="nombre_completo" class="form-control" required data-label="Nombre Completo" maxlength="100" value="${user ? (user.nombre_completo || user.full_name) : ''}">
                         </div>
                     </div>
                 </div>
-                <div class="row">
-                    <div class="col-md-6">
+                <div class="form-row">
+                    <div class="form-col">
                         <div class="form-group">
                             <label class="form-label">Contraseña ${user ? '(dejar en blanco para no cambiar)' : '*'}</label>
                             <input type="password" name="password" class="form-control" ${user ? '' : 'required'} data-label="Contraseña">
                         </div>
                     </div>
-                    <div class="col-md-6">
+                    <div class="form-col">
                         <div class="form-group">
                             <label class="form-label">Rol *</label>
                             <select name="role" class="form-control" required data-label="Rol">
@@ -105,10 +154,54 @@ const usersUI = {
 
         const buttons = [
             { text: 'Cancelar', type: 'secondary', dismiss: true },
-            { text: user ? 'Actualizar Usuario' : 'Crear Usuario', type: 'success', action: 'usersManager.saveUser()' }
+            { text: user ? 'Actualizar Usuario' : 'Crear Usuario', type: 'success', id: 'save-user-btn' }
         ];
+
+        // Remove existing modal if it exists to prevent duplicate event listeners
+        const existingModal = document.getElementById('user-modal');
+        if (existingModal) {
+            existingModal.remove();
+        }
 
         uiManager.createModal('user-modal', user ? 'Editar Usuario' : 'Nuevo Usuario', modalContent, buttons);
         uiManager.showModal('user-modal');
+
+        // Add event listener for save button
+        setTimeout(() => {
+            const saveBtn = document.getElementById('save-user-btn');
+            console.log('Looking for save button...', saveBtn);
+            console.log('Modal exists:', document.getElementById('user-modal'));
+            console.log('Button text should be:', user ? 'Actualizar Usuario' : 'Crear Usuario');
+            
+            if (saveBtn) {
+                console.log('Save button found, adding event listener');
+                console.log('Button text:', saveBtn.textContent);
+                console.log('Button ID:', saveBtn.id);
+                
+                // Remove any existing event listeners
+                saveBtn.replaceWith(saveBtn.cloneNode(true));
+                
+                // Get the fresh button reference
+                const freshSaveBtn = document.getElementById('save-user-btn');
+                
+                freshSaveBtn.addEventListener('click', (e) => {
+                    console.log('Save button clicked');
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (window.usersManager) {
+                        console.log('Calling usersManager.saveUser()');
+                        window.usersManager.saveUser();
+                    } else {
+                        console.error('usersManager not found on window object');
+                        console.log('window object keys:', Object.keys(window));
+                        console.log('usersManager available:', 'usersManager' in window);
+                    }
+                });
+            } else {
+                console.error('Save button not found in modal');
+                console.log('Available buttons:', document.querySelectorAll('#user-modal button'));
+                console.log('Modal HTML:', document.getElementById('user-modal')?.innerHTML);
+            }
+        }, 300);
     }
 };

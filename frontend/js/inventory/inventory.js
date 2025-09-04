@@ -1,4 +1,8 @@
 // Core inventory management logic
+import { uiManager } from '../core/ui.js';
+import { inventoryUI } from './inventory.ui.js';
+import { inventoryRequests } from './inventory.requests.js';
+
 class InventoryManager {
     constructor() {
         this.ingressList = [];
@@ -132,5 +136,4 @@ class InventoryManager {
     }
 }
 
-// Global instance
-window.inventoryManager = new InventoryManager();
+export const inventoryManager = window.inventoryManager;

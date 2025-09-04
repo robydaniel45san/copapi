@@ -1,5 +1,7 @@
 // API requests for inventory domain
-const inventoryRequests = {
+import { addAuthHeader } from '../auth/auth.js';
+
+export const inventoryRequests = {
     /**
      * Get current stock for all materials
      * @returns {Promise} - API response
@@ -7,6 +9,7 @@ const inventoryRequests = {
     async getStock() {
         try {
             const response = await fetch('/api/inventory/stock', {
+                headers: addAuthHeader()
             });
             return await response.json();
         } catch (error) {
@@ -22,6 +25,7 @@ const inventoryRequests = {
     async getMaterials() {
         try {
             const response = await fetch('/api/materials', {
+                headers: addAuthHeader()
             });
             return await response.json();
         } catch (error) {
@@ -37,6 +41,7 @@ const inventoryRequests = {
     async getProjects() {
         try {
             const response = await fetch('/api/projects', {
+                headers: addAuthHeader()
             });
             return await response.json();
         } catch (error) {
@@ -54,7 +59,7 @@ const inventoryRequests = {
         try {
             const response = await fetch('/api/inventory/ingress', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: addAuthHeader(),
                 body: JSON.stringify(ingressData)
             });
             return await response.json();
@@ -73,7 +78,7 @@ const inventoryRequests = {
         try {
             const response = await fetch('/api/inventory/egress', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: addAuthHeader(),
                 body: JSON.stringify(egressData)
             });
             return await response.json();
@@ -92,6 +97,7 @@ const inventoryRequests = {
         try {
             const params = new URLSearchParams(filters);
             const response = await fetch(`/api/inventory/ingress?${params.toString()}`, {
+                headers: addAuthHeader()
             });
             return await response.json();
         } catch (error) {
@@ -109,6 +115,7 @@ const inventoryRequests = {
         try {
             const params = new URLSearchParams(filters);
             const response = await fetch(`/api/inventory/egress?${params.toString()}`, {
+                headers: addAuthHeader()
             });
             return await response.json();
         } catch (error) {

@@ -1,4 +1,8 @@
 // Core materials management logic
+import { uiManager } from '../core/ui.js';
+import { materialsUI } from './materials.ui.js';
+import { materialsRequests } from './materials.requests.js';
+
 class MaterialsManager {
     constructor() {
         this.materials = [];
@@ -81,9 +85,9 @@ class MaterialsManager {
                 return;
             }
 
-            const confirmed = await uiManager.showConfirmDialog(
-                '¿Eliminar Material?',
-                `¿Está seguro que desea eliminar el material "${material.nombre_material}"?`
+            const confirmed = await uiManager.confirm(
+                `¿Está seguro que desea eliminar el material "${material.nombre_material}"?`,
+                'Confirmar Eliminación'
             );
 
             if (!confirmed) return;
@@ -139,10 +143,15 @@ class MaterialsManager {
         this.currentMaterial = null;
     }
 
+    showCreateMaterialModal() {
+        this.reset();
+        materialsUI.showCreateMaterialModal();
+    }
+
     init() {
         materialsUI.initEventListeners(this);
     }
 }
 
 // Global instance
-window.materialsManager = new MaterialsManager();
+export const materialsManager = new MaterialsManager();

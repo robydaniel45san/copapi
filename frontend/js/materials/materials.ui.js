@@ -1,5 +1,7 @@
 // UI functions for materials domain
-const materialsUI = {
+import { uiManager } from '../core/ui.js';
+
+export const materialsUI = {
     /**
      * Renders the entire materials section.
      */
@@ -28,7 +30,12 @@ const materialsUI = {
                     <div class="col-md-4">
                         <select id="materialCategoryFilter" class="form-control" title="Filtrar por categoría" aria-label="Filtrar materiales por categoría">
                             <option value="">Todas las categorías</option>
-                            ${CONFIG.MATERIAL_CATEGORIES.map(cat => `<option value="${cat}">${cat}</option>`).join('')}
+                            <option value="Construcción">Construcción</option>
+                            <option value="Herramientas">Herramientas</option>
+                            <option value="Electricidad">Electricidad</option>
+                            <option value="Fontanería">Fontanería</option>
+                            <option value="Pintura">Pintura</option>
+                            <option value="Otros">Otros</option>
                         </select>
                     </div>
                     <div class="col-md-2">
@@ -190,3 +197,4 @@ const materialsUI = {
         }
     }
 };
+

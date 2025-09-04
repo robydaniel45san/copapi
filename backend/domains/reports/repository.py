@@ -1,4 +1,4 @@
-from backend.config.database import db
+from backend.shared.database import db
 
 class ReportsRepository:
     """Reports repository layer - optimized for Spanish DB structure"""
@@ -12,7 +12,7 @@ class ReportsRepository:
         LEFT JOIN Inventario i ON m.id_material = i.id_material
         ORDER BY m.nombre_material
         """
-        return db.execute_query(query)
+        return db.fetch_all(query)
     
     def get_movements_report(self, date_from=None, date_to=None):
         """Get movements report"""
@@ -39,19 +39,18 @@ class ReportsRepository:
         
         query += " ORDER BY m.fecha DESC"
         
-        return db.execute_query(query, params)
+        return db.fetch_all(query, params)
     
     def get_projects_report(self):
         """Get projects report"""
         query = """
-        SELECT p.codigo, p.nombre_proyecto, p.descripcion, p.estado,
-               p.fecha_inicio, p.fecha_fin, p.presupuesto,
-               u.nombre_completo as supervisor
+        SELECT p.id_proyecto, p.nombre_proyecto, p.tipo_proyecto, 
+               b.nombre as nombre_barrio
         FROM Proyectos p
-        LEFT JOIN Usuarios u ON p.id_usuario = u.id_usuario
+        LEFT JOIN Barrios b ON p.id_barrio = b.id_barrio
         ORDER BY p.nombre_proyecto
         """
-        return db.execute_query(query)
+        return db.fetch_all(query)
     
     def get_low_stock_report(self):
         """Get low stock materials report"""
@@ -62,7 +61,7 @@ class ReportsRepository:
         JOIN Inventario i ON m.id_material = i.id_material
         ORDER BY m.nombre_material
         """
-        return db.execute_query(query)
+        return db.fetch_all(query)
     
     def get_monthly_summary(self, year, month):
         """Get monthly movements summary"""
@@ -78,20 +77,20 @@ class ReportsRepository:
         GROUP BY DATE(m.fecha)
         ORDER BY fecha
         """
-        return db.execute_query(query, [year, month])
+        return db.fetch_all(query, [year, month])
     
     def get_supplier_performance(self):
         """Get supplier performance report"""
         query = """
         SELECT 
-            m.proveedor,
-            COUNT(DISTINCT m.id_material) as materiales_suministrados,
-            AVG(m.precio_unitario) as precio_promedio,
-            COUNT(mov.id_movimiento) as movimientos_totales
-        FROM Materiales m
-        LEFT JOIN Movimientos mov ON m.id_material = mov.id_material
-        WHERE m.proveedor IS NOT NULL AND m.proveedor != ''
-        GROUP BY m.proveedor
-        ORDER BY materiales_suministrados DESC
+            pr.nombre_proveedor,
+            COUNT(m.id_movimiento) as movimientos_totales,
+            SUM(dm.cantidad) as total_materiales
+        FROM Proveedores pr
+        LEFT JOIN Movimientos m ON pr.id_proveedor = m.id_proveedor
+        LEFT JOIN DetalleMovimiento dm ON m.id_movimiento = dm.id_movimiento
+        WHERE pr.nombre_proveedor IS NOT NULL
+        GROUP BY pr.nombre_proveedor
+        ORDER BY movimientos_totales DESC
         """
-        return db.execute_query(query)
+        return db.fetch_all(query)

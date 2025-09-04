@@ -36,17 +36,25 @@ class ProjectsManager {
         const formData = new FormData(form);
         const projectData = Object.fromEntries(formData.entries());
 
+        // Convert id_barrio to integer
+        if (projectData.id_barrio) {
+            projectData.id_barrio = parseInt(projectData.id_barrio);
+        }
+
         try {
             let response;
-            if (projectData.id) {
-                response = await projectsRequests.updateProject(projectData.id, projectData);
+            // Check if we're editing (we'll need to store the project ID somewhere)
+            const projectId = form.dataset.projectId;
+            
+            if (projectId) {
+                response = await projectsRequests.updateProject(projectId, projectData);
             } else {
                 response = await projectsRequests.createProject(projectData);
             }
 
             if (response.success) {
                 uiManager.showToast(
-                    projectData.id ? 'Proyecto actualizado correctamente' : 'Proyecto creado correctamente',
+                    projectId ? 'Proyecto actualizado correctamente' : 'Proyecto creado correctamente',
                     'success'
                 );
                 uiManager.closeModal('project-modal');
@@ -85,13 +93,43 @@ class ProjectsManager {
     }
 
     async viewProjectDetails(id) {
-        const project = this.projects.find(p => p.id === id);
+        const project = this.projects.find(p => p.id_proyecto === id);
         if (!project) {
             uiManager.showToast('Proyecto no encontrado', 'error');
             return;
         }
         
         projectsUI.showProjectDetailsModal(project);
+    }
+
+    async editProject(id) {
+        const project = this.projects.find(p => p.id_proyecto === id);
+        if (!project) {
+            uiManager.showToast('Proyecto no encontrado', 'error');
+            return;
+        }
+        
+        projectsUI.showCreateProjectModal(project);
+        
+        // Store the project ID for the save operation
+        setTimeout(() => {
+            const form = document.getElementById('project-form');
+            if (form) {
+                form.dataset.projectId = id;
+            }
+        }, 100);
+    }
+
+    showCreateProjectModal() {
+        projectsUI.showCreateProjectModal();
+        
+        // Clear any existing project ID from the form
+        setTimeout(() => {
+            const form = document.getElementById('project-form');
+            if (form) {
+                delete form.dataset.projectId;
+            }
+        }, 100);
     }
 }
 

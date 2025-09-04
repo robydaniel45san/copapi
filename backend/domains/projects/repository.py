@@ -1,4 +1,4 @@
-from backend.config.database import db
+from backend.shared.database import db
 
 class ProjectsRepository:
     """Projects repository layer - aligned with Spanish database schema"""
@@ -12,7 +12,7 @@ class ProjectsRepository:
             LEFT JOIN Barrios b ON p.id_barrio = b.id_barrio
             ORDER BY p.nombre_proyecto
             """
-        return db.execute_query(query)
+        return db.fetch_all(query)
     
     def get_project_by_id(self, project_id):
         """Get a single project by its ID"""
@@ -23,7 +23,7 @@ class ProjectsRepository:
             LEFT JOIN Barrios b ON p.id_barrio = b.id_barrio
             WHERE p.id_proyecto = %s
             """
-        result = db.execute_query(query, (project_id,))
+        result = db.fetch_all(query, (project_id,))
         return result[0] if result else None
 
     def create_project(self, project_data):
@@ -37,7 +37,7 @@ class ProjectsRepository:
             project_data['tipo_proyecto'],
             project_data['id_barrio']
         )
-        return db.execute_query(query, params, commit=True)
+        return db.execute(query, params, return_id=True)
 
     def update_project(self, project_id, project_data):
         """Update an existing project"""
@@ -54,18 +54,18 @@ class ProjectsRepository:
             project_data.get('id_barrio'),
             project_id
         )
-        return db.execute_query(query, params, commit=True)
+        return db.execute(query, params, return_id=True)
 
     def delete_project(self, project_id):
         """Delete a project (hard delete since no status field)"""
         # Check if project has material requests
-        check_query = "SELECT COUNT(*) as count FROM Solicitudesmateriales WHERE id_proyecto = %s"
-        result = db.execute_query(check_query, (project_id,))
+        check_query = "SELECT COUNT(*) as count FROM SolicitudesMateriales WHERE id_proyecto = %s"
+        result = db.fetch_one(check_query, (project_id,))
         if result and result[0]['count'] > 0:
             return False  # Cannot delete project with material requests
         
         query = "DELETE FROM Proyectos WHERE id_proyecto = %s"
-        return db.execute_query(query, (project_id,), commit=True)
+        return db.execute(query, (project_id,)) > 0
 
     def name_exists(self, name, exclude_id=None):
         """Check if a project name already exists"""
@@ -76,15 +76,15 @@ class ProjectsRepository:
             query += " AND id_proyecto != %s"
             params.append(exclude_id)
         
-        result = db.execute_query(query, params)
+        result = db.fetch_one(query, params)
         return result[0]['count'] > 0 if result else False
     
     def get_all_barrios(self):
         """Get all neighborhoods for project assignment"""
-        query = "SELECT id_barrio, nombre_barrio FROM Barrios ORDER BY nombre_barrio"
-        return db.execute_query(query)
+        query = "SELECT id_barrio, nombre FROM Barrios ORDER BY nombre"
+        return db.fetch_all(query)
     
     def create_barrio(self, nombre_barrio):
         """Create a new neighborhood"""
-        query = "INSERT INTO Barrios (nombre_barrio) VALUES (%s)"
-        return db.execute_query(query, (nombre_barrio,), commit=True)
+        query = "INSERT INTO Barrios (nombre) VALUES (%s)"
+        return db.execute(query, (nombre_barrio,), return_id=True)

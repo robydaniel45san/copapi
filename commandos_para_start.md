@@ -22,3 +22,4 @@ tail -n 20 /tmp/phpmyadmin.log
 source backend/venv/bin/activate
 python -m backend.app
 #######################################################################
+

@@ -12,95 +12,36 @@ import { reportsUI } from '../reports/reports.ui.js';
 import { usersManager } from '../users/users.js';
 import { usersUI } from '../users/users.ui.js';
 
+// Make uiManager globally available for inline event handlers
+window.uiManager = uiManager;
+
 // Main application logic and initialization
 document.addEventListener('DOMContentLoaded', async function() {
-    // Check authentication status
-    const isAuthenticated = await authManager.initialize();
+    console.log('Iniciando aplicación...');
+    
+    try {
+        // Check authentication status
+        const isAuthenticated = await authManager.initialize();
+        console.log('Estado de autenticación:', isAuthenticated);
 
-    if (isAuthenticated) {
-        uiManager.showMainApp();
-        // Initialize navigation
-        const navItems = document.querySelectorAll('.nav-item');
-        const sections = document.querySelectorAll('.content-section');
-        const pageTitle = document.querySelector('.page-title');
-
-        navItems.forEach(item => {
-            item.addEventListener('click', function(e) {
-                e.preventDefault();
-                const targetSectionId = this.getAttribute('data-section');
-                
-                // Update active nav item
-                navItems.forEach(nav => nav.classList.remove('active'));
-                this.classList.add('active');
-                
-                // Show target section
-                sections.forEach(s => s.classList.remove('active'));
-                const targetSection = document.getElementById(targetSectionId);
-                if (targetSection) {
-                    targetSection.classList.add('active');
-                    // Update page title
-                    const sectionHeader = targetSection.querySelector('.section-header h2');
-                    if (sectionHeader) {
-                        pageTitle.textContent = sectionHeader.textContent;
-                    }
-                }
-                
-                // Load section data
-                loadSectionData(targetSectionId);
-
-                // Close sidebar on mobile
-                const sidebar = document.querySelector('.sidebar');
-                const overlay = document.getElementById('overlay');
-                if (sidebar && overlay && sidebar.classList.contains('active')) {
-                    sidebar.classList.remove('active');
-                    overlay.classList.remove('active');
-                }
-            });
-        });
-        
-        // Initialize tab functionality
-        const tabButtons = document.querySelectorAll('.tab-btn');
-        const tabPanes = document.querySelectorAll('.tab-pane');
-        
-        tabButtons.forEach(button => {
-            button.addEventListener('click', function() {
-                const targetTab = this.getAttribute('data-tab');
-                
-                // Update active tab button
-                tabButtons.forEach(btn => btn.classList.remove('active'));
-                this.classList.add('active');
-                
-                // Show target tab pane
-                tabPanes.forEach(pane => pane.classList.remove('active'));
-                document.getElementById(targetTab).classList.add('active');
-            });
-        });
-        
-        // Menu toggle functionality
-        const menuToggle = document.getElementById('menuToggle');
-        const sidebar = document.querySelector('.sidebar');
-        const overlay = document.getElementById('overlay');
-        
-        if (menuToggle && sidebar && overlay) {
-            menuToggle.addEventListener('click', function() {
-                sidebar.classList.toggle('active');
-                overlay.classList.toggle('active');
-            });
-
-            overlay.addEventListener('click', function() {
-                sidebar.classList.remove('active');
-                overlay.classList.remove('active');
-            });
+        if (isAuthenticated) {
+            console.log('Usuario autenticado, mostrando aplicación principal');
+            await uiManager.showMainApp();
+        } else {
+            console.log('Usuario no autenticado, mostrando login');
+            await uiManager.showLoginScreen();
         }
-        
-        // Load initial data for dashboard
-        loadSectionData('dashboard');
-    } else {
-        uiManager.showLoginScreen();
+    } catch (error) {
+        console.error('Error durante la inicialización de la aplicación:', error);
+        // En caso de error, mostrar login por defecto
+        await uiManager.showLoginScreen();
     }
 });
 
-function loadSectionData(section) {
+// Function to load section data (exported for use in UI manager)
+export function loadSectionData(section) {
+    console.log('Cargando datos para sección:', section);
+    
     switch(section) {
         case 'dashboard':
             if (dashboardManager) {
@@ -109,37 +50,60 @@ function loadSectionData(section) {
             break;
         case 'materials':
             if (materialsManager && materialsUI) {
-                materialsUI.renderMaterialsSection(); // Render the section structure
-                materialsManager.loadMaterials(); // Load data and render table within the section
-                materialsUI.initEventListeners(materialsManager); // Initialize UI event listeners
+                materialsUI.renderMaterialsSection();
+                materialsManager.loadMaterials();
+                materialsUI.initEventListeners(materialsManager);
             }
             break;
         case 'projects':
             if (projectsManager) {
-                projectsUI.renderProjectsSection(); // Render the section structure
+                projectsUI.renderProjectsSection();
                 projectsManager.loadProjects();
-                projectsUI.initEventListeners(); // Initialize UI event listeners
+                projectsUI.initEventListeners();
             }
             break;
         case 'inventory':
             if (inventoryManager && inventoryUI) {
-                inventoryUI.renderInventorySection(); // Render the section structure
-                inventoryManager.loadInventoryData(); // Load data and render tables within the section
+                inventoryUI.renderInventorySection();
+                inventoryManager.loadInventoryData();
             }
             break;
         case 'reports':
             if (reportsManager && reportsUI) {
-                reportsUI.renderReportsSection(); // Render the section structure
-                // Reports don't have a main load function, individual reports are generated on demand
+                reportsUI.renderReportsSection();
             }
             break;
         case 'users':
             if (usersManager && usersUI) {
-                usersUI.renderUsersSection(); // Render the section structure
-                usersManager.loadUsers(); // Load data and render table within the section
-                usersManager.init(); // Assuming usersManager has an init method for event listeners
+                usersUI.renderUsersSection();
+                usersManager.loadUsers();
+                usersManager.init();
             }
             break;
-        // Add other sections as needed
+        case 'ingress':
+        case 'egress':
+        case 'stock':
+            if (inventoryManager && inventoryUI) {
+                inventoryUI.renderInventorySection();
+                if (section === 'ingress') {
+                    inventoryManager.loadIngressHistory();
+                } else if (section === 'egress') {
+                    inventoryManager.loadEgressHistory();
+                } else {
+                    inventoryManager.loadInventoryData();
+                }
+            }
+            break;
+        case 'audit':
+            // Audit functionality - to be implemented
+            console.log('Funcionalidad de auditoría no implementada aún');
+            break;
+        case 'settings':
+            // Settings functionality - to be implemented
+            console.log('Funcionalidad de configuración no implementada aún');
+            break;
+        default:
+            console.log('Sección no manejada:', section);
     }
 }
+
