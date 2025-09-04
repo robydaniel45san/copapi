@@ -1,5 +1,5 @@
 // API requests for inventory domain
-import { addAuthHeader } from '../auth/auth.js';
+import { ApiUtils } from '../core/api-utils.js';
 
 export const inventoryRequests = {
     /**
@@ -8,9 +8,7 @@ export const inventoryRequests = {
      */
     async getStock() {
         try {
-            const response = await fetch('/api/inventory/stock', {
-                headers: addAuthHeader()
-            });
+            const response = await ApiUtils.fetchWithAuth('/api/inventory/stock');
             return await response.json();
         } catch (error) {
             console.error('Error fetching stock:', error);
@@ -24,9 +22,7 @@ export const inventoryRequests = {
      */
     async getMaterials() {
         try {
-            const response = await fetch('/api/materials', {
-                headers: addAuthHeader()
-            });
+            const response = await ApiUtils.fetchWithAuth('/api/materials');
             return await response.json();
         } catch (error) {
             console.error('Error fetching materials:', error);
@@ -40,9 +36,7 @@ export const inventoryRequests = {
      */
     async getProjects() {
         try {
-            const response = await fetch('/api/projects', {
-                headers: addAuthHeader()
-            });
+            const response = await ApiUtils.fetchWithAuth('/api/projects');
             return await response.json();
         } catch (error) {
             console.error('Error fetching projects:', error);
@@ -57,9 +51,8 @@ export const inventoryRequests = {
      */
     async createIngress(ingressData) {
         try {
-            const response = await fetch('/api/inventory/ingress', {
+            const response = await ApiUtils.fetchWithAuth('/api/inventory/ingress', {
                 method: 'POST',
-                headers: addAuthHeader(),
                 body: JSON.stringify(ingressData)
             });
             return await response.json();
@@ -76,9 +69,8 @@ export const inventoryRequests = {
      */
     async createEgress(egressData) {
         try {
-            const response = await fetch('/api/inventory/egress', {
+            const response = await ApiUtils.fetchWithAuth('/api/inventory/egress', {
                 method: 'POST',
-                headers: addAuthHeader(),
                 body: JSON.stringify(egressData)
             });
             return await response.json();
@@ -96,9 +88,7 @@ export const inventoryRequests = {
     async getIngressHistory(filters = {}) {
         try {
             const params = new URLSearchParams(filters);
-            const response = await fetch(`/api/inventory/ingress?${params.toString()}`, {
-                headers: addAuthHeader()
-            });
+            const response = await ApiUtils.fetchWithAuth(`/api/inventory/ingress?${params.toString()}`);
             return await response.json();
         } catch (error) {
             console.error('Error fetching ingress history:', error);
@@ -114,9 +104,7 @@ export const inventoryRequests = {
     async getEgressHistory(filters = {}) {
         try {
             const params = new URLSearchParams(filters);
-            const response = await fetch(`/api/inventory/egress?${params.toString()}`, {
-                headers: addAuthHeader()
-            });
+            const response = await ApiUtils.fetchWithAuth(`/api/inventory/egress?${params.toString()}`);
             return await response.json();
         } catch (error) {
             console.error('Error fetching egress history:', error);

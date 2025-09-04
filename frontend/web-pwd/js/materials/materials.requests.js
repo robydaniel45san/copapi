@@ -1,5 +1,5 @@
 // API requests for materials domain
-import { addAuthHeader } from '../auth/auth.js';
+import { ApiUtils } from '../core/api-utils.js';
 
 export const materialsRequests = {
     /**
@@ -8,9 +8,7 @@ export const materialsRequests = {
      */
     async getMaterials() {
         try {
-            const response = await fetch('/api/materials', {
-                headers: addAuthHeader()
-            });
+            const response = await ApiUtils.fetchWithAuth('/api/materials');
             return await response.json();
         } catch (error) {
             console.error('Error fetching materials:', error);
@@ -25,12 +23,8 @@ export const materialsRequests = {
      */
     async createMaterial(materialData) {
         try {
-            const headers = addAuthHeader();
-            headers['Content-Type'] = 'application/json';
-            
-            const response = await fetch('/api/materials', {
+            const response = await ApiUtils.fetchWithAuth('/api/materials', {
                 method: 'POST',
-                headers: headers,
                 body: JSON.stringify(materialData)
             });
             return await response.json();
@@ -48,12 +42,8 @@ export const materialsRequests = {
      */
     async updateMaterial(materialId, materialData) {
         try {
-            const headers = addAuthHeader();
-            headers['Content-Type'] = 'application/json';
-            
-            const response = await fetch(`/api/materials/${materialId}`, {
+            const response = await ApiUtils.fetchWithAuth(`/api/materials/${materialId}`, {
                 method: 'PUT',
-                headers: headers,
                 body: JSON.stringify(materialData)
             });
             return await response.json();
@@ -70,9 +60,8 @@ export const materialsRequests = {
      */
     async deleteMaterial(materialId) {
         try {
-            const response = await fetch(`/api/materials/${materialId}`, {
-                method: 'DELETE',
-                headers: addAuthHeader()
+            const response = await ApiUtils.fetchWithAuth(`/api/materials/${materialId}`, {
+                method: 'DELETE'
             });
             return await response.json();
         } catch (error) {
@@ -88,12 +77,8 @@ export const materialsRequests = {
      */
     async exportMaterials() {
         try {
-            const headers = addAuthHeader();
-            headers['Content-Type'] = 'application/json';
-            
-            const response = await fetch('/api/reports/export/materials', {
+            const response = await ApiUtils.fetchWithAuth('/api/reports/export/materials', {
                 method: 'POST',
-                headers: headers,
                 body: JSON.stringify({ filters: {} }) // Assuming no specific filters for now
             });
             return await response.json();

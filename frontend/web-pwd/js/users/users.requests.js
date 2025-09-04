@@ -1,5 +1,5 @@
 // API requests for users domain
-import { addAuthHeader } from '../auth/auth.js';
+import { ApiUtils } from '../core/api-utils.js';
 
 export const usersRequests = {
     /**
@@ -8,9 +8,7 @@ export const usersRequests = {
      */
     async getUsers() {
         try {
-            const response = await fetch('/api/auth/users', {
-                headers: addAuthHeader()
-            });
+            const response = await ApiUtils.fetchWithAuth('/api/auth/users');
             return await response.json();
         } catch (error) {
             console.error('Error fetching users:', error);
@@ -25,12 +23,8 @@ export const usersRequests = {
      */
     async createUser(userData) {
         try {
-            const headers = addAuthHeader();
-            headers['Content-Type'] = 'application/json';
-            
-            const response = await fetch('/api/auth/register', {
+            const response = await ApiUtils.fetchWithAuth('/api/auth/register', {
                 method: 'POST',
-                headers: headers,
                 body: JSON.stringify(userData)
             });
             return await response.json();
@@ -48,17 +42,11 @@ export const usersRequests = {
      */
     async updateUser(userId, userData) {
         try {
-            const headers = addAuthHeader();
-            headers['Content-Type'] = 'application/json';
-            
             const url = `/api/auth/profile/${userId}`;
             console.log('Sending PUT request to:', url);
-            console.log('Request headers:', headers);
-            console.log('Request body:', JSON.stringify(userData));
             
-            const response = await fetch(url, {
+            const response = await ApiUtils.fetchWithAuth(url, {
                 method: 'PUT',
-                headers: headers,
                 body: JSON.stringify(userData)
             });
             
@@ -82,9 +70,8 @@ export const usersRequests = {
      */
     async deleteUser(userId) {
         try {
-            const response = await fetch(`/api/auth/users/${userId}`, {
-                method: 'DELETE',
-                headers: addAuthHeader()
+            const response = await ApiUtils.fetchWithAuth(`/api/auth/users/${userId}`, {
+                method: 'DELETE'
             });
             return await response.json();
         } catch (error) {

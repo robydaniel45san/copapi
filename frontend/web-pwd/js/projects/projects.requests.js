@@ -1,5 +1,5 @@
 // API requests for projects domain
-import { addAuthHeader } from '../auth/auth.js';
+import { ApiUtils } from '../core/api-utils.js';
 
 export const projectsRequests = {
     /**
@@ -9,9 +9,7 @@ export const projectsRequests = {
      */
     async getProjects(includeInactive = false) {
         try {
-            const response = await fetch(`/api/projects?include_inactive=${includeInactive}`, {
-                headers: addAuthHeader()
-            });
+            const response = await ApiUtils.fetchWithAuth(`/api/projects?include_inactive=${includeInactive}`);
             return await response.json();
         } catch (error) {
             console.error('Error fetching projects:', error);
@@ -26,12 +24,8 @@ export const projectsRequests = {
      */
     async createProject(projectData) {
         try {
-            const headers = addAuthHeader();
-            headers['Content-Type'] = 'application/json';
-            
-            const response = await fetch('/api/projects', {
+            const response = await ApiUtils.fetchWithAuth('/api/projects', {
                 method: 'POST',
-                headers: headers,
                 body: JSON.stringify(projectData)
             });
             return await response.json();
@@ -49,12 +43,8 @@ export const projectsRequests = {
      */
     async updateProject(projectId, projectData) {
         try {
-            const headers = addAuthHeader();
-            headers['Content-Type'] = 'application/json';
-            
-            const response = await fetch(`/api/projects/${projectId}`, {
+            const response = await ApiUtils.fetchWithAuth(`/api/projects/${projectId}`, {
                 method: 'PUT',
-                headers: headers,
                 body: JSON.stringify(projectData)
             });
             return await response.json();
@@ -71,9 +61,8 @@ export const projectsRequests = {
      */
     async deleteProject(projectId) {
         try {
-            const response = await fetch(`/api/projects/${projectId}`, {
-                method: 'DELETE',
-                headers: addAuthHeader()
+            const response = await ApiUtils.fetchWithAuth(`/api/projects/${projectId}`, {
+                method: 'DELETE'
             });
             return await response.json();
         } catch (error) {

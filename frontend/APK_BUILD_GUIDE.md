@@ -59,7 +59,7 @@
 
 ```bash
 cd /home/user/copapi/frontend
-./build-apk-studio-recommended.sh
+./build-apk.sh
 ```
 
 ## 📂 Ubicación del APK Generado

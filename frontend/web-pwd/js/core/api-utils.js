@@ -1,6 +1,22 @@
 // Utility functions for API requests with authentication
 export class ApiUtils {
     /**
+     * Build full API URL from endpoint
+     * @param {string} endpoint - API endpoint (e.g., '/auth/login')
+     * @returns {string} - Full API URL
+     */
+    static buildApiUrl(endpoint) {
+        const baseUrl = window.CONFIG?.API_BASE_URL || '';
+        
+        // If baseUrl ends with /api and endpoint starts with /api, remove /api from endpoint
+        if (baseUrl.endsWith('/api') && endpoint.startsWith('/api/')) {
+            return baseUrl + endpoint.substring(4); // Remove '/api' from endpoint
+        }
+        
+        // Remove double slashes
+        return baseUrl.replace(/\/+$/, '') + endpoint.replace(/^\/+/, '');
+    }
+    /**
      * Get headers with authentication token
      * @returns {Object} - Headers object with Authorization token
      */
@@ -24,6 +40,7 @@ export class ApiUtils {
      * @returns {Promise} - Fetch response
      */
     static async fetchWithAuth(url, options = {}) {
+        const fullUrl = this.buildApiUrl(url);
         const headers = this.getAuthHeaders();
         
         const fetchOptions = {
@@ -34,7 +51,18 @@ export class ApiUtils {
             }
         };
 
-        return fetch(url, fetchOptions);
+        return fetch(fullUrl, fetchOptions);
+    }
+
+    /**
+     * Make API request with full URL construction
+     * @param {string} endpoint - API endpoint
+     * @param {Object} options - Fetch options
+     * @returns {Promise} - Fetch response
+     */
+    static async fetchApi(endpoint, options = {}) {
+        const fullUrl = this.buildApiUrl(endpoint);
+        return fetch(fullUrl, options);
     }
 
     /**

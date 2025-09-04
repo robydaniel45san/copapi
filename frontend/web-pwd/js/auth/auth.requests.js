@@ -1,5 +1,6 @@
 // API requests for authentication
 import { addAuthHeader } from './auth.js';
+import { ApiUtils } from '../core/api-utils.js';
 
 export const authRequests = {
     /**
@@ -10,7 +11,7 @@ export const authRequests = {
      */
     async login(username, password) {
         try {
-            const response = await fetch('/api/auth/login', {
+            const response = await ApiUtils.fetchApi('/api/auth/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ username, password })
@@ -30,7 +31,7 @@ export const authRequests = {
     async logout() {
         try {
             const token = localStorage.getItem('copapi_auth_token');
-            await fetch('/api/auth/logout', {
+            await ApiUtils.fetchWithAuth('/api/auth/logout', {
                 method: 'POST',
                 headers: addAuthHeader()
             });
@@ -47,7 +48,7 @@ export const authRequests = {
     async getCurrentUser() {
         try {
             const token = localStorage.getItem('copapi_auth_token');
-            const response = await fetch('/api/auth/profile', {
+            const response = await ApiUtils.fetchWithAuth('/api/auth/profile', {
                 headers: addAuthHeader()
             });
             
@@ -69,7 +70,7 @@ export const authRequests = {
     async getCurrentUserSimple() {
         try {
             const token = localStorage.getItem('copapi_auth_token');
-            const response = await fetch('/api/auth/me', {
+            const response = await ApiUtils.fetchWithAuth('/api/auth/me', {
                 headers: addAuthHeader()
             });
             
@@ -91,7 +92,7 @@ export const authRequests = {
     async validateToken() {
         try {
             const token = localStorage.getItem('copapi_auth_token');
-            const response = await fetch('/api/auth/validate-token', {
+            const response = await ApiUtils.fetchWithAuth('/api/auth/validate-token', {
                 method: 'POST',
                 headers: addAuthHeader()
             });
