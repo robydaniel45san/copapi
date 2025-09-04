@@ -49,7 +49,7 @@ class AuthDomainService:
                 'user': {
                     'id': user['id'],
                     'username': user['username'],
-                    'nombre_completo': user['full_name'],
+                    'nombre_completo': user['nombre_completo'],
                     'role': user['role']
                 }
             }
@@ -79,8 +79,8 @@ class AuthDomainService:
                     'message': 'El nombre de usuario ya existe'
                 }
             
-            # Hash password
-            password_hash = self.auth_service.hash_password(user_data['password'])
+            # Store password as plain text
+            password_hash = user_data['password']
             
             # Map role name to role ID
             role_mapping = {
@@ -136,7 +136,7 @@ class AuthDomainService:
                 'user': {
                     'id': user['id'],
                     'username': user['username'],
-                    'nombre_completo': user['full_name'],
+                    'nombre_completo': user['nombre_completo'],
                     'role': user['role']
                 }
             }
@@ -224,8 +224,8 @@ class AuthDomainService:
                     'message': 'Contraseña actual incorrecta'
                 }
             
-            # Hash new password
-            new_password_hash = self.auth_service.hash_password(new_password)
+            # Store new password as plain text
+            new_password_hash = new_password
             
             # Update password
             success = self.repository.update_password(user_id, new_password_hash)
@@ -317,7 +317,7 @@ class AuthDomainService:
             
             # Update password if provided
             if user_data.get('password'):
-                password_hash = self.auth_service.hash_password(user_data['password'])
+                password_hash = user_data['password']
                 self.repository.update_password(user_id, password_hash)
             
             # Update user in database
