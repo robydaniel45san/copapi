@@ -36,8 +36,8 @@ def create_app():
     CORS(app,
          resources={
              r"/api/*": {
-                 "origins": frontend_origins,
-                 "allow_headers": ["Content-Type"],
+                 "origins": "*",
+                 "allow_headers": ["*"],
                  "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"]
              }
          })
@@ -61,12 +61,9 @@ def create_app():
     def after_request(response):
         """Add security headers and CORS support"""
         # CORS headers
-        if os.getenv('FLASK_ENV') == 'development':
-            response.headers['Access-Control-Allow-Origin'] = '*'
-        else:
-            response.headers['Access-Control-Allow-Origin'] = 'http://localhost:5000' # Or specific production origin
-            response.headers['Access-Control-Allow-Methods'] = 'GET, POST, PUT, DELETE, OPTIONS'
-            response.headers['Access-Control-Allow-Headers'] = 'Content-Type'
+        response.headers['Access-Control-Allow-Origin'] = '*'
+        response.headers['Access-Control-Allow-Methods'] = 'GET, POST, PUT, DELETE, OPTIONS'
+        response.headers['Access-Control-Allow-Headers'] = '*'
             
         if request.path != '/favicon.ico':  # Ignore favicon requests
             logger.info(f"[RESPONSE] {request.method} {request.path} - Status: {response.status_code}")
@@ -135,7 +132,7 @@ if __name__ == '__main__':
     print("API documentation available at: http://localhost:5000/api")
     print("Press Ctrl+C to stop the server")
     print("=" * 40)
-    
+
     app = create_app()
     app.run(
         host='0.0.0.0',
