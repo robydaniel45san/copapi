@@ -24,7 +24,7 @@
   };
 
   idx = {
-    extensions = [
+    extensions = [ 
       "ms-python.python"
       "bmewburn.vscode-intelephense-client"
       "ms-python.debugpy"

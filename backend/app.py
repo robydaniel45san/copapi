@@ -15,6 +15,7 @@ from domains.materials.routes import materials_bp
 from domains.projects.routes import projects_bp
 from domains.inventory.routes import inventory_bp
 from domains.reports.routes import reports_bp
+from domains.dashboard.routes import dashboard_bp
 
 def create_app():
     """Create Flask application"""
@@ -30,7 +31,8 @@ def create_app():
             'http://localhost:5000',
             'http://127.0.0.1:5000',
             'http://localhost:5500',
-            'http://127.0.0.1:5500'
+            'http://127.0.0.1:5500',
+            'https://8080-firebase-copapiv1-estable-1756860402898.cluster-r7kbxfo3fnev2vskbkhhphetq6.cloudworkstations.dev'
         ]
     
     CORS(app,
@@ -75,6 +77,7 @@ def create_app():
     app.register_blueprint(projects_bp)
     app.register_blueprint(inventory_bp)
     app.register_blueprint(reports_bp)
+    app.register_blueprint(dashboard_bp)
     
     # Health check endpoint
     @app.route('/api/health')

@@ -93,13 +93,17 @@ class ProjectsManager {
     }
 
     async viewProjectDetails(id) {
-        const project = this.projects.find(p => p.id_proyecto === id);
-        if (!project) {
-            uiManager.showToast('Proyecto no encontrado', 'error');
-            return;
+        try {
+            const response = await projectsRequests.getProjectById(id);
+            if (response && response.id_proyecto) {
+                projectsUI.showProjectDetailsView(response);
+            } else {
+                uiManager.showToast('Proyecto no encontrado', 'error');
+            }
+        } catch (error) {
+            console.error('Error loading project details:', error);
+            uiManager.showToast('Error cargando detalles del proyecto', 'error');
         }
-        
-        projectsUI.showProjectDetailsModal(project);
     }
 
     async editProject(id) {

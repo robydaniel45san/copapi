@@ -50,6 +50,23 @@ class UIManager {
         return icons[type] || 'info-circle';
     }
 
+    /**
+     * Show a specific section
+     * @param {string} sectionId - Section ID to show
+     */
+    showSection(sectionId) {
+        // Check if mainApp exists and has setActiveSection method
+        if (window.mainApp && typeof window.mainApp.setActiveSection === 'function') {
+            window.mainApp.setActiveSection(sectionId);
+            // Load section data
+            if (window.mainApp.loadSectionData) {
+                window.mainApp.loadSectionData(sectionId);
+            }
+        } else {
+            console.error('mainApp not available or setActiveSection method not found');
+        }
+    }
+
     // Modal management
     createModal(id, title, content, buttons = []) {
         const modal = document.createElement('div');

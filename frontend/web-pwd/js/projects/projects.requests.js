@@ -55,6 +55,21 @@ export const projectsRequests = {
     },
 
     /**
+     * Get a single project by ID
+     * @param {number} projectId - ID of the project to retrieve
+     * @returns {Promise} - API response
+     */
+    async getProjectById(projectId) {
+        try {
+            const response = await ApiUtils.fetchWithAuth(`/api/projects/${projectId}`);
+            return await response.json();
+        } catch (error) {
+            console.error('Error fetching project:', error);
+            throw error;
+        }
+    },
+
+    /**
      * Delete a project
      * @param {number} projectId - ID of the project to delete
      * @returns {Promise} - API response

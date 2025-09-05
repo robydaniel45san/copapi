@@ -12,8 +12,9 @@ import { reportsUI } from '../reports/reports.ui.js';
 import { usersManager } from '../users/users.js';
 import { usersUI } from '../users/users.ui.js';
 
-// Make uiManager globally available for inline event handlers
+// Make managers globally available for inline event handlers
 window.uiManager = uiManager;
+window.projectsManager = projectsManager;
 
 // Main application logic and initialization
 document.addEventListener('DOMContentLoaded', async function() {
