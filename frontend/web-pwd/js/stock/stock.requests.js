@@ -1,0 +1,128 @@
+// API requests for stock domain
+import { ApiUtils } from '../core/api-utils.js';
+
+export const stockRequests = {
+    /**
+     * Get current stock for all materials
+     * @returns {Promise} - API response
+     */
+    async getStock() {
+        try {
+            const response = await ApiUtils.fetchWithAuth('/api/inventory/stock');
+            return await response.json();
+        } catch (error) {
+            console.error('Error fetching stock:', error);
+            throw error;
+        }
+    },
+
+    /**
+     * Get stock dashboard data
+     * @returns {Promise} - API response
+     */
+    async getDashboard() {
+        try {
+            const response = await ApiUtils.fetchWithAuth('/api/inventory/dashboard');
+            return await response.json();
+        } catch (error) {
+            console.error('Error fetching dashboard data:', error);
+            throw error;
+        }
+    },
+
+    /**
+     * Get materials with low stock
+     * @param {number} threshold - Stock threshold percentage
+     * @returns {Promise} - API response
+     */
+    async getLowStockMaterials(threshold = 0.1) {
+        try {
+            const response = await ApiUtils.fetchWithAuth(`/api/inventory/low-stock?threshold=${threshold}`);
+            return await response.json();
+        } catch (error) {
+            console.error('Error fetching low stock materials:', error);
+            throw error;
+        }
+    },
+
+    /**
+     * Create inventory adjustment
+     * @param {Object} adjustmentData - Adjustment data
+     * @returns {Promise} - API response
+     */
+    async createAdjustment(adjustmentData) {
+        try {
+            const response = await ApiUtils.fetchWithAuth('/api/inventory/adjustments', {
+                method: 'POST',
+                body: JSON.stringify(adjustmentData)
+            });
+            return await response.json();
+        } catch (error) {
+            console.error('Error creating adjustment:', error);
+            throw error;
+        }
+    },
+
+    /**
+     * Get inventory movements
+     * @param {Object} filters - Filter parameters
+     * @returns {Promise} - API response
+     */
+    async getMovements(filters = {}) {
+        try {
+            const params = new URLSearchParams();
+            Object.keys(filters).forEach(key => {
+                if (filters[key]) {
+                    params.append(key, filters[key]);
+                }
+            });
+            const response = await ApiUtils.fetchWithAuth(`/api/inventory/movements${params.toString() ? '?' + params.toString() : ''}`);
+            return await response.json();
+        } catch (error) {
+            console.error('Error fetching movements:', error);
+            throw error;
+        }
+    },
+
+    /**
+     * Get materials list
+     * @returns {Promise} - API response
+     */
+    async getMaterials() {
+        try {
+            const response = await ApiUtils.fetchWithAuth('/api/materials');
+            return await response.json();
+        } catch (error) {
+            console.error('Error fetching materials:', error);
+            throw error;
+        }
+    },
+
+    /**
+     * Export inventory report
+     * @param {string} reportType - Type of report (stock, movements, low_stock)
+     * @param {Object} filters - Filter parameters
+     * @returns {Promise} - Blob response
+     */
+    async exportReport(reportType, filters = {}) {
+        try {
+            const params = new URLSearchParams();
+            Object.keys(filters).forEach(key => {
+                if (filters[key]) {
+                    params.append(key, filters[key]);
+                }
+            });
+            
+            const response = await ApiUtils.fetchWithAuth(`/api/inventory/export/${reportType}${params.toString() ? '?' + params.toString() : ''}`);
+            
+            if (response.ok) {
+                return await response.blob();
+            } else {
+                throw new Error('Error exporting report');
+            }
+        } catch (error) {
+            console.error('Error exporting report:', error);
+            throw error;
+        }
+    }
+};

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>COPAPI - Sistema de Control de Inventarios y Logística</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/shadcn-theme.css">
+</head>
+<body>
+    <!-- App Container - Components will be loaded here dynamically -->
+    <div id="app"></div>
+
+    <!-- Modal Container -->
+    <div id="modalContainer"></div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Core Scripts -->
+    <script type="module" src="js/core/config.js"></script>
+    <script type="module" src="js/core/performance.js"></script>
+    <script type="module" src="js/core/component-manager.js"></script>
+    <script type="module" src="js/core/ui.js"></script>
+    
+    <!-- Component Scripts -->
+    <script type="module" src="js/components/login-page.ui.js"></script>
+    <script type="module" src="js/components/main-app.ui.js"></script>
+    
+    <!-- Auth Domain -->
+    <script type="module" src="js/auth/auth.requests.js"></script>
+    <script type="module" src="js/auth/auth.ui.js"></script>
+    <script type="module" src="js/auth/auth.js"></script>
+    
+    <!-- Dashboard Domain -->
+    <script type="module" src="js/dashboard/dashboard.ui.js"></script>
+    <script type="module" src="js/dashboard/dashboard.js"></script>
+    
+    <!-- Materials Domain -->
+    <script type="module" src="js/materials/materials.requests.js"></script>
+    <script type="module" src="js/materials/materials.ui.js"></script>
+    <script type="module" src="js/materials/materials.js"></script>
+    
+    <!-- Projects Domain -->
+    <script type="module" src="js/projects/projects.requests.js"></script>
+    <script type="module" src="js/projects/projects.ui.js"></script>
+    <script type="module" src="js/projects/projects.js"></script>
+    
+    <!-- Inventory Domain -->
+    <script type="module" src="js/inventory/inventory.requests.js"></script>
+    <script type="module" src="js/inventory/inventory.ui.js"></script>
+    <script type="module" src="js/inventory/inventory.js"></script>
+    
+    <!-- Users Domain -->
+    <script type="module" src="js/users/users.requests.js"></script>
+    <script type="module" src="js/users/users.ui.js"></script>
+    <script type="module" src="js/users/users.js"></script>
+    
+    <!-- Reports Domain -->
+    <script type="module" src="js/reports/reports.requests.js"></script>
+    <script type="module" src="js/reports/reports.ui.js"></script>
+    <script type="module" src="js/reports/reports.js"></script>
+
+    <!-- Ingresos Domain -->
+    <script type="module" src="js/ingresos/ingresos.requests.js"></script>
+    <script type="module" src="js/ingresos/ingresos.ui.js"></script>
+    <script type="module" src="js/ingresos/ingresos.js"></script>
+
+    <!-- Salidas Domain -->
+    <script type="module" src="js/salidas/salidas.requests.js"></script>
+    <script type="module" src="js/salidas/salidas.ui.js"></script>
+    <script type="module" src="js/salidas/salidas.js"></script>
+
+    <!-- Stock Domain -->
+    <script type="module" src="js/stock/stock.requests.js"></script>
+    <script type="module" src="js/stock/stock.ui.js"></script>
+    <script type="module" src="js/stock/stock.js"></script>
+
+    <!-- Main Application Script -->
+    <script type="module" src="js/core/app.js"></script>
+</body>
+</html>
